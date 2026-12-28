@@ -1,10 +1,7 @@
-import 'dart:io';
-
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
-import 'package:path/path.dart' as p;
 
-import '../services/data_directory.dart';
+import 'connection/native.dart'
+    if (dart.library.js_interop) 'connection/web.dart';
 import 'daos/collections_dao.dart';
 import 'daos/entries_dao.dart';
 
@@ -64,7 +61,7 @@ class Collections extends Table {
   daos: [EntriesDao, CollectionsDao],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(_openConnection());
+  AppDatabase() : super(openConnection());
 
   AppDatabase.forTesting(super.executor);
 
@@ -94,12 +91,4 @@ class AppDatabase extends _$AppDatabase {
           await customStatement('PRAGMA foreign_keys = ON');
         },
       );
-}
-
-LazyDatabase _openConnection() {
-  return LazyDatabase(() async {
-    final dbFolder = await appDataDirectory();
-    final file = File(p.join(dbFolder.path, databaseFileName));
-    return NativeDatabase.createInBackground(file);
-  });
 }

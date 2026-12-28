@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 /// A tiny persistent store for app settings, kept behind an interface so tests
 /// don't touch the disk.
 abstract class KeyValueStore {
@@ -61,4 +63,27 @@ class FileKeyValueStore implements KeyValueStore {
     await temp.writeAsString(jsonEncode(settings), flush: true);
     await temp.rename(file.path);
   }
+}
+
+/// Stores settings in the browser's own storage (via shared_preferences), for
+/// the web build, where there are no files.
+class PrefsKeyValueStore implements KeyValueStore {
+  PrefsKeyValueStore() : _prefs = SharedPreferencesAsync();
+
+  final SharedPreferencesAsync _prefs;
+
+  static String _key(String key) => 'seseragi.$key';
+
+  @override
+  Future<bool?> getBool(String key) => _prefs.getBool(_key(key));
+
+  @override
+  Future<void> setBool(String key, bool value) =>
+      _prefs.setBool(_key(key), value);
+
+  @override
+  Future<int?> getInt(String key) => _prefs.getInt(_key(key));
+
+  @override
+  Future<void> setInt(String key, int value) => _prefs.setInt(_key(key), value);
 }
