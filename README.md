@@ -125,6 +125,14 @@ on an Android emulator and an iOS simulator, on pushes and pull requests to
 - **UI:** `lib/ui`, one folder per screen (`rapid_log` is the Today tab).
 - **Notifications:** `flutter_local_notifications`, behind a small
   `NotificationService` interface (`lib/services`) so tests use a fake.
+- **Look and feel:** a soft, journal-like theme in `lib/ui/theme`. A
+  `SoftPalette` (page color, four box fills, ink, outline, leaf) becomes the
+  whole `ThemeData` through `softTheme`; screens use `SoftBox` for each part
+  of a page and read colors with `softOf(context)`. Every palette is tested for
+  4.5:1 text contrast. The fonts, Fraunces (headings) and DM Sans (text), are
+  bundled in `assets/fonts` under the SIL Open Font License (texts beside the
+  files), because the app never touches the network. Design and plan:
+  `docs/superpowers/`.
 
 ### Changing the database schema
 
