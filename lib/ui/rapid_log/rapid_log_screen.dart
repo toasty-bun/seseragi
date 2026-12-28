@@ -10,6 +10,8 @@ import '../common/day_entries.dart';
 import '../common/entry_actions.dart';
 import '../common/quick_add_bar.dart';
 import '../search/search_screen.dart';
+import '../theme/leaf_decoration.dart';
+import '../theme/soft_box.dart';
 import 'widgets/entry_tile.dart';
 
 /// The "Today" tab: one day's log at a time, with previous/next navigation.
@@ -144,10 +146,16 @@ class _RapidLogScreenState extends ConsumerState<RapidLogScreen> {
           // Today logs entries as they happen, future days plan them ahead;
           // past days are a record and take no new entries.
           if (!day.isBefore(_today))
-            QuickAddBar(
-              plannedDate: isToday ? null : day,
-              // A rebuild, so it also works if the list already updated.
-              onAdded: (id) => setState(() => _justAddedId = id),
+            // Lines up with the list on a wide window.
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: QuickAddBar(
+                  plannedDate: isToday ? null : day,
+                  // A rebuild, so it also works if the list already updated.
+                  onAdded: (id) => setState(() => _justAddedId = id),
+                ),
+              ),
             ),
         ],
       ),
@@ -187,66 +195,104 @@ class _RapidLogScreenState extends ConsumerState<RapidLogScreen> {
         entry: entry,
         contextLabel: label,
         collection: collections[entry.collectionId],
+        contentPadding: EdgeInsets.zero,
         onAction: (action) => applyEntryAction(context, ref, entry, action),
       );
     }
 
+    Widget box(
+      Key key,
+      int index,
+      List<Entry> items, {
+      String? title,
+      Widget? action,
+      bool carried = false,
+    }) {
+      return SoftBox(
+        key: key,
+        index: index,
+        title: title,
+        action: action,
+        child: Column(
+          children: [
+            for (final entry in items)
+              tile(entry, label: carried ? formatFromDay(entryDay(entry)) : null),
+          ],
+        ),
+      );
+    }
+
+    final boxes = <Widget>[
+      if (carriedOver.isNotEmpty)
+        box(
+          const Key('todaySection_carried'),
+          0,
+          carriedOver,
+          carried: true,
+          title: 'Unfinished from earlier (${carriedOver.length})',
+          action: TextButton(
+            onPressed: () => _migrateAll(carriedOver),
+            child: const Text('Move all to today'),
+          ),
+        ),
+      if (groups.scheduled.isNotEmpty)
+        box(
+          const Key('todaySection_scheduled'),
+          1,
+          groups.scheduled,
+          title: showHeaders ? 'Scheduled' : null,
+        ),
+      if (groups.anytime.isNotEmpty)
+        box(
+          const Key('todaySection_anytime'),
+          2,
+          groups.anytime,
+          // With nothing scheduled, "Anytime" would be an odd way to say it.
+          title: showHeaders
+              ? (groups.scheduled.isEmpty ? 'Today' : 'Anytime')
+              : null,
+        ),
+    ];
+
     return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (carriedOver.isNotEmpty) ...[
-            _SectionHeader(
-              title: 'Unfinished from earlier (${carriedOver.length})',
-              action: TextButton(
-                onPressed: () => _migrateAll(carriedOver),
-                child: const Text('Move all to today'),
-              ),
-            ),
-            for (final entry in carriedOver)
-              tile(entry, label: formatFromDay(entryDay(entry))),
-          ],
-          if (groups.scheduled.isNotEmpty) ...[
-            if (showHeaders) const _SectionHeader(title: 'Scheduled'),
-            for (final entry in groups.scheduled) tile(entry),
-          ],
-          if (groups.anytime.isNotEmpty) ...[
-            if (showHeaders)
-              // With nothing scheduled, "Anytime" would be an odd way to say it.
-              _SectionHeader(
-                title: groups.scheduled.isEmpty ? 'Today' : 'Anytime',
-              ),
-            for (final entry in groups.anytime) tile(entry),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, this.action});
-
-  final String title;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.primary,
-              ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // Peeks out from behind the boxes at the right edge.
+                const Positioned(
+                  right: -18,
+                  top: 150,
+                  child: LeafDecoration(size: 34, angleDegrees: -30),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(
+                      height: 32,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: Padding(
+                          padding: EdgeInsets.only(right: 8),
+                          child: LeafDecoration(size: 28),
+                        ),
+                      ),
+                    ),
+                    for (var i = 0; i < boxes.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 12),
+                      boxes[i],
+                    ],
+                    const SizedBox(height: 16),
+                  ],
+                ),
+              ],
             ),
           ),
-          ?action,
-        ],
+        ),
       ),
     );
   }

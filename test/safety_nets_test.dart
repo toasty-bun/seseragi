@@ -434,7 +434,7 @@ void main() {
       final after = await stored();
       expect(after, hasLength(3));
       expect(after.map((e) => e.status), everyElement(EntryStatus.open));
-      expect(find.text('Unfinished from earlier (3)'), findsOneWidget);
+      expect(find.text('UNFINISHED FROM EARLIER (3)'), findsOneWidget);
 
       await disposeApp(tester);
     });

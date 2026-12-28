@@ -47,3 +47,6 @@ app.*.map.json
 # Claude Code local, machine-specific state (not meant to be shared)
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
+
+# Scratch for planning and execution tooling
+.superpowers/

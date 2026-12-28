@@ -189,7 +189,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Unfinished from earlier (1)'), findsOneWidget);
+    expect(find.text('UNFINISHED FROM EARLIER (1)'), findsOneWidget);
     await tester.tap(find.text('Move all to today'));
     await tester.pumpAndSettle();
 

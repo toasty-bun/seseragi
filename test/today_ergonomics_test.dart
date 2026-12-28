@@ -227,12 +227,12 @@ void main() {
       await add('Standup', at: today.add(const Duration(hours: 9)));
       await pumpApp(tester);
 
-      expect(find.text('Scheduled'), findsOneWidget);
-      expect(find.text('Anytime'), findsOneWidget);
-      expect(top(tester, 'Scheduled'), lessThan(top(tester, 'Standup')));
+      expect(find.text('SCHEDULED'), findsOneWidget);
+      expect(find.text('ANYTIME'), findsOneWidget);
+      expect(top(tester, 'SCHEDULED'), lessThan(top(tester, 'Standup')));
       expect(top(tester, 'Standup'), lessThan(top(tester, 'Call the bank')));
-      expect(top(tester, 'Call the bank'), lessThan(top(tester, 'Anytime')));
-      expect(top(tester, 'Anytime'), lessThan(top(tester, 'Walk the dog')));
+      expect(top(tester, 'Call the bank'), lessThan(top(tester, 'ANYTIME')));
+      expect(top(tester, 'ANYTIME'), lessThan(top(tester, 'Walk the dog')));
 
       await disposeApp(tester);
     });
@@ -242,8 +242,8 @@ void main() {
       await add('Buy milk');
       await pumpApp(tester);
 
-      expect(find.text('Scheduled'), findsNothing);
-      expect(find.text('Anytime'), findsNothing);
+      expect(find.text('SCHEDULED'), findsNothing);
+      expect(find.text('ANYTIME'), findsNothing);
       expect(find.text('Walk the dog'), findsOneWidget);
 
       await disposeApp(tester);
@@ -261,11 +261,11 @@ void main() {
       expect(find.text('From yesterday'), findsNWidgets(2)); // title + label
       expect(find.text(formatFromDay(friday)), findsOneWidget);
       // With nothing scheduled, today's own group is simply "Today".
-      expect(find.text('Anytime'), findsNothing);
+      expect(find.text('ANYTIME'), findsNothing);
       expect(
         find.descendant(
           of: find.byType(SingleChildScrollView),
-          matching: find.text('Today'),
+          matching: find.text('TODAY'),
         ),
         findsOneWidget,
       );

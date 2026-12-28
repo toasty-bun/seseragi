@@ -5,6 +5,8 @@ import '../../data/database.dart';
 import '../../providers/entry_providers.dart';
 import '../../util/date_format.dart';
 import '../../util/quick_add_parser.dart';
+import '../theme/soft_box.dart';
+import '../theme/soft_theme.dart';
 import 'entry_actions.dart';
 
 /// The bar for jotting something down.
@@ -131,62 +133,76 @@ class _QuickAddBarState extends ConsumerState<QuickAddBar> {
   Widget build(BuildContext context) {
     final parse = _parse;
 
-    return Material(
-      elevation: 8,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (parse != null)
-                Padding(
-                  padding: const EdgeInsets.only(left: 8, top: 4),
-                  child: InputChip(
-                    key: const Key('quickAddPreview'),
-                    avatar: Icon(
-                      parse.time != null ? Icons.schedule : Icons.event,
-                      size: 18,
-                    ),
-                    label: Text(parse.describe()),
-                    deleteButtonTooltipMessage: 'Add as typed',
-                    onDeleted: () => setState(() => _ignoreParse = true),
-                  ),
-                ),
-              Row(
-                children: [
-                  IconButton(
-                    tooltip: _labels[_type],
-                    icon: Icon(_icons[_type]),
-                    onPressed: _cycleType,
-                  ),
-                  Expanded(
-                    child: TextField(
-                      key: Key('quickAddField_${widget.collectionId}'),
-                      controller: _controller,
-                      focusNode: _focusNode,
-                      decoration: const InputDecoration(
-                        hintText: 'Quick add...',
-                        border: InputBorder.none,
+    final palette = softOf(context);
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 6, 20, 8),
+        child: Material(
+          elevation: 0,
+          color: palette.boxes[2],
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: softShapes[2],
+            side: BorderSide(
+              color: palette.line.withValues(alpha: 0.3),
+              width: 1,
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (parse != null)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8, top: 4),
+                    child: InputChip(
+                      key: const Key('quickAddPreview'),
+                      avatar: Icon(
+                        parse.time != null ? Icons.schedule : Icons.event,
+                        size: 18,
                       ),
-                      textInputAction: TextInputAction.done,
-                      onChanged: (value) => setState(() {
-                        // Starting over means starting to be understood again.
-                        if (value.trim().isEmpty) _ignoreParse = false;
-                      }),
-                      onSubmitted: (_) => _submit(),
+                      label: Text(parse.describe()),
+                      deleteButtonTooltipMessage: 'Add as typed',
+                      onDeleted: () => setState(() => _ignoreParse = true),
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.add),
-                    tooltip: 'Add',
-                    onPressed: _submit,
-                  ),
-                ],
-              ),
-            ],
+                Row(
+                  children: [
+                    IconButton(
+                      tooltip: _labels[_type],
+                      icon: Icon(_icons[_type]),
+                      onPressed: _cycleType,
+                    ),
+                    Expanded(
+                      child: TextField(
+                        key: Key('quickAddField_${widget.collectionId}'),
+                        controller: _controller,
+                        focusNode: _focusNode,
+                        decoration: const InputDecoration(
+                          hintText: 'Quick add...',
+                          border: InputBorder.none,
+                        ),
+                        textInputAction: TextInputAction.done,
+                        onChanged: (value) => setState(() {
+                          // Starting over means starting to be understood again.
+                          if (value.trim().isEmpty) _ignoreParse = false;
+                        }),
+                        onSubmitted: (_) => _submit(),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.add),
+                      tooltip: 'Add',
+                      onPressed: _submit,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
