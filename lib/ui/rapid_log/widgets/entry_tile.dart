@@ -4,6 +4,7 @@ import '../../../data/database.dart';
 import '../../../util/date_format.dart';
 import '../../common/entry_actions.dart';
 import '../../edit_entry/edit_entry_screen.dart';
+import '../../theme/soft_theme.dart';
 
 /// One entry in a list.
 ///
@@ -17,6 +18,7 @@ class EntryTile extends StatelessWidget {
     required this.onAction,
     this.contextLabel,
     this.collection,
+    this.contentPadding,
   });
 
   final Entry entry;
@@ -27,6 +29,9 @@ class EntryTile extends StatelessWidget {
 
   /// The collection the entry is in, if the list should say so.
   final Collection? collection;
+
+  /// Null keeps the list tile's own padding; a soft box brings its own.
+  final EdgeInsetsGeometry? contentPadding;
 
   bool get _isDone => entry.status == EntryStatus.done;
   bool get _isDropped => entry.status == EntryStatus.dropped;
@@ -122,6 +127,8 @@ class EntryTile extends StatelessWidget {
     final strikethrough = _isDone || _isDropped;
 
     final tile = ListTile(
+      tileColor: Colors.transparent,
+      contentPadding: contentPadding,
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => EditEntryScreen(entry: entry)),
@@ -192,14 +199,14 @@ class EntryTile extends StatelessWidget {
         alignment: Alignment.centerLeft,
         icon: _isDone ? Icons.undo : Icons.check,
         label: _isDone ? 'Open again' : 'Done',
-        color: scheme.primaryContainer,
+        color: softOf(context).boxes[1],
       ),
       secondaryBackground: _swipeBackground(
         context,
         alignment: Alignment.centerRight,
         icon: Icons.close,
         label: 'Drop',
-        color: scheme.surfaceContainerHighest,
+        color: softOf(context).boxes[3],
       ),
       child: tile,
     );

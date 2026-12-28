@@ -158,13 +158,13 @@ void main() {
       await seedYesterday('Old task');
       await pumpApp(tester);
 
-      expect(find.text('Unfinished from earlier (1)'), findsOneWidget);
+      expect(find.text('UNFINISHED FROM EARLIER (1)'), findsOneWidget);
       expect(find.text('Old task'), findsOneWidget);
 
       await tester.tap(find.text('Move all to today'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Unfinished from earlier'), findsNothing);
+      expect(find.textContaining('UNFINISHED FROM EARLIER'), findsNothing);
       expect(find.text('Old task'), findsOneWidget);
 
       // The original stays on yesterday, marked migrated.
@@ -256,7 +256,7 @@ void main() {
       await pumpApp(tester);
 
       expect(find.text('Plan ahead'), findsOneWidget);
-      expect(find.textContaining('Unfinished from earlier'), findsNothing);
+      expect(find.textContaining('UNFINISHED FROM EARLIER'), findsNothing);
 
       await disposeApp(tester);
     });
