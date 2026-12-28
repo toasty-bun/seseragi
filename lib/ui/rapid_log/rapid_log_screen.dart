@@ -146,10 +146,16 @@ class _RapidLogScreenState extends ConsumerState<RapidLogScreen> {
           // Today logs entries as they happen, future days plan them ahead;
           // past days are a record and take no new entries.
           if (!day.isBefore(_today))
-            QuickAddBar(
-              plannedDate: isToday ? null : day,
-              // A rebuild, so it also works if the list already updated.
-              onAdded: (id) => setState(() => _justAddedId = id),
+            // Lines up with the list on a wide window.
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: QuickAddBar(
+                  plannedDate: isToday ? null : day,
+                  // A rebuild, so it also works if the list already updated.
+                  onAdded: (id) => setState(() => _justAddedId = id),
+                ),
+              ),
             ),
         ],
       ),

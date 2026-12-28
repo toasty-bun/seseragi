@@ -8,6 +8,7 @@ import 'package:seseragi/data/repositories/entry_repository.dart';
 import 'package:seseragi/providers/database_provider.dart';
 import 'package:seseragi/providers/notification_providers.dart';
 import 'package:seseragi/ui/app.dart';
+import 'package:seseragi/ui/common/quick_add_bar.dart';
 import 'package:seseragi/ui/theme/soft_box.dart';
 import 'package:seseragi/util/date_format.dart';
 
@@ -194,6 +195,22 @@ void main() {
       isTrue,
     );
     handle.dispose();
+    await disposeApp(tester);
+  });
+
+  testWidgets('on a wide window the quick-add bar lines up with the list', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await add('Water the plants');
+    await pumpApp(tester);
+
+    final bar = tester.getRect(find.byType(QuickAddBar));
+    expect(bar.width, lessThanOrEqualTo(640));
+    expect(bar.center.dx, closeTo(600, 1));
+
     await disposeApp(tester);
   });
 }
