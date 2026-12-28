@@ -1,10 +1,13 @@
 name: iOS
 
+# Paused: GitHub's macOS runners have been timing out in the queue, so this
+# only runs when started by hand (Actions tab > iOS > Run workflow).
+# To turn it back on, restore these triggers:
+#   push:
+#     branches: [master]
+#   pull_request:
+#     branches: [master]
 on:
-  push:
-    branches: [master]
-  pull_request:
-    branches: [master]
   workflow_dispatch:
 
 jobs:
