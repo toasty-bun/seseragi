@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
@@ -10,6 +11,7 @@ import 'notification_providers.dart';
 import '../services/key_value_store.dart';
 
 final settingsStoreProvider = Provider<KeyValueStore>((ref) {
+  if (kIsWeb) return PrefsKeyValueStore();
   return FileKeyValueStore(() async {
     final folder = await appDataDirectory();
     return File(p.join(folder.path, settingsFileName));

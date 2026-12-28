@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// A place that holds named backup files, so the automatic-backup logic can be
 /// tested without a real file system.
@@ -55,4 +56,36 @@ class DirectoryBackupArchive implements BackupArchive {
     final file = await _file(name);
     if (await file.exists()) await file.delete();
   }
+}
+
+/// A [BackupArchive] kept in the browser's own storage, for the web build.
+class PrefsBackupArchive implements BackupArchive {
+  PrefsBackupArchive() : _prefs = SharedPreferencesAsync();
+
+  final SharedPreferencesAsync _prefs;
+
+  static const _prefix = 'seseragi.backup.';
+
+  @override
+  Future<List<String>> list() async {
+    final keys = await _prefs.getKeys();
+    return [
+      for (final key in keys)
+        if (key.startsWith(_prefix)) key.substring(_prefix.length),
+    ];
+  }
+
+  @override
+  Future<void> write(String name, String contents) =>
+      _prefs.setString('$_prefix$name', contents);
+
+  @override
+  Future<String> read(String name) async {
+    final value = await _prefs.getString('$_prefix$name');
+    if (value == null) throw StateError('No backup called $name');
+    return value;
+  }
+
+  @override
+  Future<void> delete(String name) => _prefs.remove('$_prefix$name');
 }

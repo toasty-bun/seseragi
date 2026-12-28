@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
@@ -28,6 +29,7 @@ final backupFilesProvider = Provider<BackupFiles>((ref) {
 /// Where automatic backups live: a private `backups` folder next to the
 /// database.
 final backupArchiveProvider = Provider<BackupArchive>((ref) {
+  if (kIsWeb) return PrefsBackupArchive();
   return DirectoryBackupArchive(() async {
     final folder = await appDataDirectory();
     return Directory(p.join(folder.path, backupsFolderName));

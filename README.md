@@ -280,3 +280,13 @@ into its own folder (`lib/services/data_directory.dart`):
   and tries again next time.
 - Only the app's own files are touched, never anything else in Documents.
 
+## Web build
+
+`flutter build web --release --no-web-resources-cdn` builds a browser version.
+It keeps the journal in the browser's own storage for that site (SQLite
+compiled to WebAssembly; `web/sqlite3.wasm` and `web/drift_worker.js` are the
+pieces drift needs), and still makes no network requests. Differences from the
+apps: no reminders (a browser tab can't wake itself up), and the automatic
+backups and settings live in browser storage, so clearing site data erases
+them along with the journal. Use **Back up** to export a file.
+
