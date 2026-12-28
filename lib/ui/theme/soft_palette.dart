@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One page color and everything that follows from it: the page, four box
 /// fills, dark ink for text, a softer ink for secondary text, an outline
