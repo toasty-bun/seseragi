@@ -104,7 +104,10 @@ test.
 
 ### Color choice
 
-- Settings key stores the chosen color; default Stream.
+- There is no settings screen today. The picker opens from a palette button on
+  the Collections app bar, next to the existing backup button, as a bottom
+  sheet showing the six colors as small previews (my call; can change).
+- A settings key stores the chosen color; default Stream.
 - Options: Stream, Sage, Cream, Rose, Lavender, Dusk.
 - If the phone is in dark mode, Dusk is used until the person picks a color
   themselves (my call; can change).
