@@ -1,0 +1,6 @@
+{
+  // Serves the static landing page in site/ as a Cloudflare Worker with static assets.
+  "name": "seseragi",
+  "compatibility_date": "2026-12-28",
+  "assets": { "directory": "./site" }
+}
