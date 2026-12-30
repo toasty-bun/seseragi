@@ -16,6 +16,9 @@ class SoftPalette {
     required this.flame,
     required this.pills,
     required this.bubbles,
+    required this.cup,
+    required this.gold,
+    required this.blush,
   });
 
   final String name;
@@ -36,6 +39,12 @@ class SoftPalette {
   /// Colors an entry can be given by choice, in the order of [bubbleNames].
   /// Ink reads on every one.
   final List<Color> bubbles;
+
+  /// Colors of the small decorations: the coffee cup, the moon and star, and
+  /// the heart. They never carry text, so they need no contrast with ink.
+  final Color cup;
+  final Color gold;
+  final Color blush;
 
   /// What each of [bubbles] is called, for people using a screen reader.
   static const bubbleNames = ['Rose', 'Sand', 'Sage', 'Sky', 'Lilac'];
@@ -63,6 +72,9 @@ class SoftPalette {
       Color(0xFFC3E0EE),
       Color(0xFFDCD2F0),
     ],
+    cup: Color(0xFFD9A25C),
+    gold: Color(0xFFE9C97E),
+    blush: Color(0xFFE6A9B8),
   );
 
   static const sage = SoftPalette(
@@ -88,6 +100,9 @@ class SoftPalette {
       Color(0xFFCADFE6),
       Color(0xFFE0D4EA),
     ],
+    cup: Color(0xFFD3A266),
+    gold: Color(0xFFE6CB86),
+    blush: Color(0xFFE2AEB4),
   );
 
   static const dusk = SoftPalette(
@@ -113,6 +128,9 @@ class SoftPalette {
       Color(0xFF3C5568),
       Color(0xFF50427A),
     ],
+    cup: Color(0xFFC79A64),
+    gold: Color(0xFFE0C47E),
+    blush: Color(0xFFD99BAE),
   );
 
   /// The bubble color at [index], or null for none or a position this
