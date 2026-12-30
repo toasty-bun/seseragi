@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/database.dart';
+import '../../providers/dictation_providers.dart';
 import '../../providers/entry_providers.dart';
+import '../../services/dictation_service.dart';
 import '../../util/date_format.dart';
 import '../../util/quick_add_parser.dart';
 import '../theme/soft_box.dart';
@@ -41,6 +43,12 @@ class _QuickAddBarState extends ConsumerState<QuickAddBar> {
   final _focusNode = FocusNode();
   EntryType _type = EntryType.task;
 
+  /// Whether the microphone is listening, and what was in the field before
+  /// it started, so spoken words are added after it and replaced as they are
+  /// refined.
+  bool _listening = false;
+  String _textBeforeDictation = '';
+
   static const _icons = {
     EntryType.task: Icons.check_box_outlined,
     EntryType.event: Icons.circle_outlined,
@@ -53,11 +61,57 @@ class _QuickAddBarState extends ConsumerState<QuickAddBar> {
     EntryType.note: 'Note',
   };
 
+  /// Set while the bar is going away, so a late word or the end of listening
+  /// doesn't try to redraw it.
+  bool _closing = false;
+
+  /// Read once, because a widget can't use `ref` while it is being removed.
+  late final DictationService _dictation = ref.read(dictationServiceProvider);
+
   @override
   void dispose() {
+    _closing = true;
+    if (_listening) _dictation.stop();
     _controller.dispose();
     _focusNode.dispose();
     super.dispose();
+  }
+
+  Future<void> _toggleDictation() async {
+    final dictation = _dictation;
+    if (_listening) {
+      await dictation.stop();
+      return;
+    }
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    _textBeforeDictation = _controller.text.trim();
+    setState(() => _listening = true);
+    await dictation.start(
+      onText: (words) {
+        if (!mounted || _closing) return;
+        final joined = [
+          if (_textBeforeDictation.isNotEmpty) _textBeforeDictation,
+          if (words.isNotEmpty) words,
+        ].join(' ');
+        setState(() {
+          // A new phrase starts being understood again.
+          _ignoreParse = false;
+          _controller.value = TextEditingValue(
+            text: joined,
+            selection: TextSelection.collapsed(offset: joined.length),
+          );
+        });
+      },
+      onDone: () {
+        if (mounted && !_closing) setState(() => _listening = false);
+      },
+      onError: (message) {
+        messenger
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+        if (mounted && !_closing) setState(() => _listening = false);
+      },
+    );
   }
 
   void _cycleType() {
@@ -197,6 +251,15 @@ class _QuickAddBarState extends ConsumerState<QuickAddBar> {
                         onSubmitted: (_) => _submit(),
                       ),
                     ),
+                    if (ref.watch(dictationServiceProvider).isSupported)
+                      IconButton(
+                        key: const Key('quickAddDictate'),
+                        icon: Icon(_listening ? Icons.stop : Icons.mic_none),
+                        tooltip: _listening
+                            ? 'Stop dictating'
+                            : 'Dictate (stays on this device)',
+                        onPressed: _toggleDictation,
+                      ),
                     IconButton(
                       icon: const Icon(Icons.add),
                       tooltip: 'Add',
