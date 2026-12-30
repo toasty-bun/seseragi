@@ -188,6 +188,10 @@ void main() {
     );
     final shape = material.shape! as RoundedRectangleBorder;
     expect(shape.borderRadius, BorderRadius.circular(14));
+    // The timeline opens scrolled to "now", so a 9am block can be off-screen
+    // later in the day; scroll it into view first.
+    await tester.ensureVisible(find.text('Standup'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Standup'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Back'), findsOneWidget); // edit screen is open
