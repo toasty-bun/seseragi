@@ -16,6 +16,7 @@ Entry _entry({
     status: EntryStatus.open,
     timestamp: timestamp,
     createdAt: createdAt,
+    moveCount: 0,
   );
 }
 

@@ -19,6 +19,13 @@ bool canMigrateToToday(Entry entry, {DateTime? now}) =>
     entry.status == EntryStatus.open &&
     !isSameDay(entryDay(entry), now ?? DateTime.now());
 
+/// "Moved 3×" for an open entry that has been moved to another day more than
+/// once, else null. One move is ordinary; the label starts at the second.
+String? movedLabel(Entry entry) =>
+    entry.status == EntryStatus.open && entry.moveCount >= 2
+    ? 'Moved ${entry.moveCount}\u00d7'
+    : null;
+
 /// Shows [message] with an Undo button that runs [onUndo]. Meant for actions
 /// that are quick to do and easy to do by accident, so they need no
 /// confirmation dialog but can be taken back.

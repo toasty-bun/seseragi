@@ -98,6 +98,7 @@ class BackupRepository {
             'duration': e.duration,
             'collectionId': e.collectionId,
             'createdAt': _date(e.createdAt),
+            'moveCount': e.moveCount,
           },
       ],
     };
@@ -230,6 +231,7 @@ class BackupRepository {
           duration: Value(_optionalDuration(map, 'duration')),
           collectionId: Value(collectionId),
           createdAt: Value(_requiredDate(map, 'createdAt')),
+          moveCount: Value(_optionalMoveCount(map, 'moveCount')),
         ),
       );
     }
@@ -300,6 +302,16 @@ int? _optionalWeekdays(Map<String, Object?> map, String key) {
     days.add(day);
   }
   return weekdaysToMask(days);
+}
+
+/// How many times a task was moved: absent (backups made before the counter
+/// existed) reads as zero, otherwise a whole number of zero or more.
+int _optionalMoveCount(Map<String, Object?> map, String key) {
+  final value = _optionalInt(map, key);
+  if (value != null && value < 0) {
+    throw BackupFormatException('"$key" cannot be negative.');
+  }
+  return value ?? 0;
 }
 
 /// A length in minutes: empty, or a whole number greater than zero.

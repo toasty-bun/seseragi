@@ -32,6 +32,7 @@ Entry entry(
   timestamp: at,
   status: status,
   createdAt: DateTime(2026, 12, 21, 8),
+  moveCount: 0,
 );
 
 /// Wraps a fake so one scheduling call can be made to fail.

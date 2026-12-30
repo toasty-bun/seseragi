@@ -30,6 +30,7 @@ Entry entry(
   plannedDate: plannedDate,
   status: status,
   createdAt: createdAt ?? DateTime(2026, 12, 21, 8),
+  moveCount: 0,
 );
 
 void main() {

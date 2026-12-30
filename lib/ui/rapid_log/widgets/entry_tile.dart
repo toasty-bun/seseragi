@@ -73,6 +73,7 @@ class EntryTile extends StatelessWidget {
       ?contextLabel,
       if (entry.timestamp != null) formatTime(entry.timestamp!),
       if (entry.duration != null) '${entry.duration} min',
+      ?movedLabel(entry),
     ];
     final shownCollection = _collectionToShow;
 

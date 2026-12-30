@@ -69,6 +69,7 @@ void main() {
       type: EntryType.task,
       status: EntryStatus.done,
       createdAt: on,
+      moveCount: 0,
     );
 
     final mwf = weekdaysToMask(monWedFri);

@@ -52,7 +52,10 @@ void main() {
           moved.plannedDate,
           nextWeek,
         ); // date only, whatever time was passed
-        expect(moved.copyWith(plannedDate: const Value(null)), before);
+        expect(
+          moved.copyWith(plannedDate: const Value(null), moveCount: 0),
+          before,
+        );
       },
     );
 
@@ -113,6 +116,7 @@ void main() {
       type: EntryType.task,
       status: status,
       createdAt: DateTime.now(),
+      moveCount: 0,
     );
 
     expect(canMoveToDay(entry(EntryStatus.open)), isTrue);

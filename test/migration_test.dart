@@ -82,6 +82,21 @@ CREATE TABLE entries (
   planned_date INTEGER NULL
 )''';
 
+const _entriesV6Ddl = '''
+CREATE TABLE entries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  content TEXT NOT NULL,
+  type INTEGER NOT NULL,
+  timestamp INTEGER NULL,
+  duration INTEGER NULL,
+  collection_id INTEGER NULL REFERENCES collections (id) ON DELETE SET NULL,
+  status INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+    DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+  planned_date INTEGER NULL,
+  move_count INTEGER NOT NULL DEFAULT 0
+)''';
+
 const _created = 1700000000; // 2023-11-14T22:13:20Z, as unix seconds
 const _generated = 1700006400;
 
@@ -93,6 +108,7 @@ NativeDatabase _oldDatabase(int version) {
       raw.execute(switch (version) {
         1 => _collectionsV1Ddl,
         2 => _collectionsV2Ddl,
+        5 => _collectionsV5Ddl,
         _ => _collectionsV3Ddl,
       });
       raw.execute(version >= 4 ? _entriesV4Ddl : _entriesV1Ddl);
@@ -165,7 +181,7 @@ void main() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   });
 
-  for (final from in [1, 2, 3, 4]) {
+  for (final from in [1, 2, 3, 4, 5]) {
     group('upgrading from schema v$from', () {
       late AppDatabase db;
 
@@ -234,6 +250,11 @@ void main() {
         expect(entries.map((e) => e.plannedDate), everyElement(isNull));
       });
 
+      test('existing entries have been moved zero times', () async {
+        final entries = await db.select(db.entries).get();
+        expect(entries.map((e) => e.moveCount), everyElement(0));
+      });
+
       test('the new columns are writable afterwards', () async {
         final collection = (await db.collectionsDao.getById(1))!;
         await db.collectionsDao.updateCollection(
@@ -298,7 +319,7 @@ void main() {
         NativeDatabase.memory(
           setup: (raw) {
             raw.execute(_collectionsV5Ddl);
-            raw.execute(_entriesV4Ddl);
+            raw.execute(_entriesV6Ddl);
             raw.execute('''
             INSERT INTO collections
               (id, name, color, template_type, created_at,
@@ -308,9 +329,10 @@ void main() {
                     480, 21)''');
             raw.execute('''
             INSERT INTO entries
-              (id, content, type, status, created_at, planned_date)
-            VALUES (1, 'Plan ahead', 0, 0, $_created, $_generated)''');
-            raw.execute('PRAGMA user_version = 5');
+              (id, content, type, status, created_at, planned_date,
+               move_count)
+            VALUES (1, 'Plan ahead', 0, 0, $_created, $_generated, 3)''');
+            raw.execute('PRAGMA user_version = 6');
           },
         ),
       );
@@ -325,7 +347,8 @@ void main() {
         entry.plannedDate,
         DateTime.fromMillisecondsSinceEpoch(_generated * 1000),
       );
-      expect(await _userVersion(db), 5);
+      expect(entry.moveCount, 3);
+      expect(await _userVersion(db), 6);
     },
   );
 }

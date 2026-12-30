@@ -669,6 +669,18 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _moveCountMeta = const VerificationMeta(
+    'moveCount',
+  );
+  @override
+  late final GeneratedColumn<int> moveCount = GeneratedColumn<int>(
+    'move_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -680,6 +692,7 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
     status,
     createdAt,
     plannedDate,
+    moveCount,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -740,6 +753,12 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
         ),
       );
     }
+    if (data.containsKey('move_count')) {
+      context.handle(
+        _moveCountMeta,
+        moveCount.isAcceptableOrUnknown(data['move_count']!, _moveCountMeta),
+      );
+    }
     return context;
   }
 
@@ -789,6 +808,10 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}planned_date'],
       ),
+      moveCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}move_count'],
+      )!,
     );
   }
 
@@ -816,6 +839,10 @@ class Entry extends DataClass implements Insertable<Entry> {
   /// Date-only day this entry is planned for when it has no scheduled time
   /// (see [timestamp]). Null means "the day it was logged".
   final DateTime? plannedDate;
+
+  /// How many times this task has been moved to another day (to today or to a
+  /// chosen day). A moved copy carries its original's count plus one.
+  final int moveCount;
   const Entry({
     required this.id,
     required this.content,
@@ -826,6 +853,7 @@ class Entry extends DataClass implements Insertable<Entry> {
     required this.status,
     required this.createdAt,
     this.plannedDate,
+    required this.moveCount,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -853,6 +881,7 @@ class Entry extends DataClass implements Insertable<Entry> {
     if (!nullToAbsent || plannedDate != null) {
       map['planned_date'] = Variable<DateTime>(plannedDate);
     }
+    map['move_count'] = Variable<int>(moveCount);
     return map;
   }
 
@@ -875,6 +904,7 @@ class Entry extends DataClass implements Insertable<Entry> {
       plannedDate: plannedDate == null && nullToAbsent
           ? const Value.absent()
           : Value(plannedDate),
+      moveCount: Value(moveCount),
     );
   }
 
@@ -897,6 +927,7 @@ class Entry extends DataClass implements Insertable<Entry> {
       ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       plannedDate: serializer.fromJson<DateTime?>(json['plannedDate']),
+      moveCount: serializer.fromJson<int>(json['moveCount']),
     );
   }
   @override
@@ -914,6 +945,7 @@ class Entry extends DataClass implements Insertable<Entry> {
       ),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'plannedDate': serializer.toJson<DateTime?>(plannedDate),
+      'moveCount': serializer.toJson<int>(moveCount),
     };
   }
 
@@ -927,6 +959,7 @@ class Entry extends DataClass implements Insertable<Entry> {
     EntryStatus? status,
     DateTime? createdAt,
     Value<DateTime?> plannedDate = const Value.absent(),
+    int? moveCount,
   }) => Entry(
     id: id ?? this.id,
     content: content ?? this.content,
@@ -937,6 +970,7 @@ class Entry extends DataClass implements Insertable<Entry> {
     status: status ?? this.status,
     createdAt: createdAt ?? this.createdAt,
     plannedDate: plannedDate.present ? plannedDate.value : this.plannedDate,
+    moveCount: moveCount ?? this.moveCount,
   );
   Entry copyWithCompanion(EntriesCompanion data) {
     return Entry(
@@ -953,6 +987,7 @@ class Entry extends DataClass implements Insertable<Entry> {
       plannedDate: data.plannedDate.present
           ? data.plannedDate.value
           : this.plannedDate,
+      moveCount: data.moveCount.present ? data.moveCount.value : this.moveCount,
     );
   }
 
@@ -967,7 +1002,8 @@ class Entry extends DataClass implements Insertable<Entry> {
           ..write('collectionId: $collectionId, ')
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
-          ..write('plannedDate: $plannedDate')
+          ..write('plannedDate: $plannedDate, ')
+          ..write('moveCount: $moveCount')
           ..write(')'))
         .toString();
   }
@@ -983,6 +1019,7 @@ class Entry extends DataClass implements Insertable<Entry> {
     status,
     createdAt,
     plannedDate,
+    moveCount,
   );
   @override
   bool operator ==(Object other) =>
@@ -996,7 +1033,8 @@ class Entry extends DataClass implements Insertable<Entry> {
           other.collectionId == this.collectionId &&
           other.status == this.status &&
           other.createdAt == this.createdAt &&
-          other.plannedDate == this.plannedDate);
+          other.plannedDate == this.plannedDate &&
+          other.moveCount == this.moveCount);
 }
 
 class EntriesCompanion extends UpdateCompanion<Entry> {
@@ -1009,6 +1047,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
   final Value<EntryStatus> status;
   final Value<DateTime> createdAt;
   final Value<DateTime?> plannedDate;
+  final Value<int> moveCount;
   const EntriesCompanion({
     this.id = const Value.absent(),
     this.content = const Value.absent(),
@@ -1019,6 +1058,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     this.status = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.plannedDate = const Value.absent(),
+    this.moveCount = const Value.absent(),
   });
   EntriesCompanion.insert({
     this.id = const Value.absent(),
@@ -1030,6 +1070,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     required EntryStatus status,
     this.createdAt = const Value.absent(),
     this.plannedDate = const Value.absent(),
+    this.moveCount = const Value.absent(),
   }) : content = Value(content),
        type = Value(type),
        status = Value(status);
@@ -1043,6 +1084,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     Expression<int>? status,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? plannedDate,
+    Expression<int>? moveCount,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1054,6 +1096,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
       if (status != null) 'status': status,
       if (createdAt != null) 'created_at': createdAt,
       if (plannedDate != null) 'planned_date': plannedDate,
+      if (moveCount != null) 'move_count': moveCount,
     });
   }
 
@@ -1067,6 +1110,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     Value<EntryStatus>? status,
     Value<DateTime>? createdAt,
     Value<DateTime?>? plannedDate,
+    Value<int>? moveCount,
   }) {
     return EntriesCompanion(
       id: id ?? this.id,
@@ -1078,6 +1122,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       plannedDate: plannedDate ?? this.plannedDate,
+      moveCount: moveCount ?? this.moveCount,
     );
   }
 
@@ -1115,6 +1160,9 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     if (plannedDate.present) {
       map['planned_date'] = Variable<DateTime>(plannedDate.value);
     }
+    if (moveCount.present) {
+      map['move_count'] = Variable<int>(moveCount.value);
+    }
     return map;
   }
 
@@ -1129,7 +1177,8 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
           ..write('collectionId: $collectionId, ')
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
-          ..write('plannedDate: $plannedDate')
+          ..write('plannedDate: $plannedDate, ')
+          ..write('moveCount: $moveCount')
           ..write(')'))
         .toString();
   }
@@ -1542,6 +1591,7 @@ typedef $$EntriesTableCreateCompanionBuilder =
       required EntryStatus status,
       Value<DateTime> createdAt,
       Value<DateTime?> plannedDate,
+      Value<int> moveCount,
     });
 typedef $$EntriesTableUpdateCompanionBuilder =
     EntriesCompanion Function({
@@ -1554,6 +1604,7 @@ typedef $$EntriesTableUpdateCompanionBuilder =
       Value<EntryStatus> status,
       Value<DateTime> createdAt,
       Value<DateTime?> plannedDate,
+      Value<int> moveCount,
     });
 
 final class $$EntriesTableReferences
@@ -1626,6 +1677,11 @@ class $$EntriesTableFilterComposer
 
   ColumnFilters<DateTime> get plannedDate => $composableBuilder(
     column: $table.plannedDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get moveCount => $composableBuilder(
+    column: $table.moveCount,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1702,6 +1758,11 @@ class $$EntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get moveCount => $composableBuilder(
+    column: $table.moveCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CollectionsTableOrderingComposer get collectionId {
     final $$CollectionsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -1760,6 +1821,9 @@ class $$EntriesTableAnnotationComposer
     column: $table.plannedDate,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get moveCount =>
+      $composableBuilder(column: $table.moveCount, builder: (column) => column);
 
   $$CollectionsTableAnnotationComposer get collectionId {
     final $$CollectionsTableAnnotationComposer composer = $composerBuilder(
@@ -1822,6 +1886,7 @@ class $$EntriesTableTableManager
                 Value<EntryStatus> status = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> plannedDate = const Value.absent(),
+                Value<int> moveCount = const Value.absent(),
               }) => EntriesCompanion(
                 id: id,
                 content: content,
@@ -1832,6 +1897,7 @@ class $$EntriesTableTableManager
                 status: status,
                 createdAt: createdAt,
                 plannedDate: plannedDate,
+                moveCount: moveCount,
               ),
           createCompanionCallback:
               ({
@@ -1844,6 +1910,7 @@ class $$EntriesTableTableManager
                 required EntryStatus status,
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> plannedDate = const Value.absent(),
+                Value<int> moveCount = const Value.absent(),
               }) => EntriesCompanion.insert(
                 id: id,
                 content: content,
@@ -1854,6 +1921,7 @@ class $$EntriesTableTableManager
                 status: status,
                 createdAt: createdAt,
                 plannedDate: plannedDate,
+                moveCount: moveCount,
               ),
           withReferenceMapper: (p0) => p0
               .map(
