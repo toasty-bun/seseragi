@@ -57,6 +57,15 @@ jobs:
       - name: Build debug APK
         run: flutter build apk --debug
 
+      - name: Keep the debug APK for download
+        # For trying a build on a phone. Signed with a throwaway debug key,
+        # so it can't update an install signed with any other key.
+        uses: actions/upload-artifact@v4
+        with:
+          name: seseragi-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 14
+
       - name: Build release app bundle
         # No android/key.properties in CI, so build.gradle.kts falls back to the
         # debug key. The upload key and password stay out of CI and the repo.
