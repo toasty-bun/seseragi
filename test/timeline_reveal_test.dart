@@ -41,6 +41,10 @@ void main() {
   /// Opens tomorrow's timeline. Without entries it starts at 7 AM, with some
   /// an hour before the first one.
   Future<void> openTomorrow(WidgetTester tester) async {
+    // A short phone-sized window, so late hours start off screen.
+    tester.view.physicalSize = const Size(400, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
