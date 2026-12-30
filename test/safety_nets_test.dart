@@ -5,6 +5,8 @@ import 'package:seseragi/data/repositories/entry_repository.dart';
 import 'package:seseragi/providers/database_provider.dart';
 import 'package:seseragi/providers/notification_providers.dart';
 import 'package:seseragi/ui/app.dart';
+import 'package:seseragi/ui/theme/soft_palette.dart';
+import 'package:seseragi/ui/theme/soft_theme.dart';
 import 'package:seseragi/ui/common/entry_actions.dart';
 import 'package:seseragi/ui/edit_entry/edit_entry_screen.dart';
 import 'package:seseragi/util/date_format.dart';
@@ -84,7 +86,12 @@ void main() {
       );
       final entry = (await repo.getById(id))!;
       await tester.pumpWidget(
-        providers(MaterialApp(home: EditEntryScreen(entry: entry))),
+        providers(
+          MaterialApp(
+            theme: softTheme(SoftPalette.stream),
+            home: EditEntryScreen(entry: entry),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -144,6 +151,7 @@ void main() {
       await tester.pumpWidget(
         providers(
           MaterialApp(
+            theme: softTheme(SoftPalette.stream),
             home: Builder(
               builder: (context) => Scaffold(
                 body: Center(

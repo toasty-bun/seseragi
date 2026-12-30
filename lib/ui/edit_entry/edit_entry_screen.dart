@@ -9,6 +9,8 @@ import '../../util/date_format.dart';
 import '../../util/duration_options.dart';
 import '../common/entry_actions.dart';
 import '../common/entry_actions_sheet.dart';
+import '../theme/soft_box.dart';
+import '../theme/soft_content.dart';
 import '../theme/soft_palette.dart';
 import '../theme/soft_theme.dart';
 
@@ -227,164 +229,213 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
             ),
           ],
         ),
-        body: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                key: const Key('editEntryContentField'),
-                controller: _contentController,
-                autofocus: true,
-                maxLines: 3,
-                minLines: 1,
-                decoration: const InputDecoration(labelText: 'Content'),
-              ),
-              const SizedBox(height: 16),
-              SegmentedButton<EntryType>(
-                segments: EntryType.values
-                    .map(
-                      (type) => ButtonSegment(
-                        value: type,
-                        label: Text(_typeLabels[type]!),
-                      ),
-                    )
-                    .toList(),
-                selected: {_type},
-                showSelectedIcon: false,
-                onSelectionChanged: (selection) =>
-                    setState(() => _type = selection.first),
-              ),
-              const SizedBox(height: 16),
-              if (timestamp == null)
-                OutlinedButton.icon(
-                  onPressed: _pickDateTime,
-                  icon: const Icon(Icons.schedule),
-                  label: const Text('Add time'),
-                )
-              else
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${formatHeaderDate(timestamp)} · ${formatTime(timestamp)}',
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.edit),
-                      tooltip: 'Change time',
-                      onPressed: _pickDateTime,
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.clear),
-                      tooltip: 'Remove time',
-                      onPressed: _clearTime,
-                    ),
-                  ],
-                ),
-              if (timestamp == null) ...[
-                const SizedBox(height: 8),
-                if (_plannedDate == null)
-                  OutlinedButton.icon(
-                    key: const Key('planDayButton'),
-                    onPressed: _pickPlannedDate,
-                    icon: const Icon(Icons.event),
-                    label: const Text('Plan for a day'),
-                  )
-                else
-                  Row(
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: SoftContent(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SoftBox(
+                  index: 0,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Text(
-                          'Planned for ${formatHeaderDate(_plannedDate!)}',
+                      TextField(
+                        key: const Key('editEntryContentField'),
+                        controller: _contentController,
+                        autofocus: true,
+                        maxLines: 3,
+                        minLines: 1,
+                        decoration: const InputDecoration(labelText: 'Content'),
+                      ),
+                      const SizedBox(height: 16),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: SegmentedButton<EntryType>(
+                          segments: EntryType.values
+                              .map(
+                                (type) => ButtonSegment(
+                                  value: type,
+                                  label: Text(_typeLabels[type]!),
+                                ),
+                              )
+                              .toList(),
+                          selected: {_type},
+                          showSelectedIcon: false,
+                          onSelectionChanged: (selection) =>
+                              setState(() => _type = selection.first),
                         ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.edit),
-                        tooltip: 'Change planned day',
-                        onPressed: _pickPlannedDate,
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.clear),
-                        tooltip: 'Remove planned day',
-                        onPressed: () => setState(() => _plannedDate = null),
                       ),
                     ],
                   ),
-              ],
-              if (timestamp != null) ...[
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    const Text('Duration'),
-                    const SizedBox(width: 12),
-                    DropdownButton<int>(
-                      value: _duration ?? 30,
-                      items: durationOptionsFor(_duration ?? 30)
-                          .map(
-                            (minutes) => DropdownMenuItem(
-                              value: minutes,
-                              child: Text('$minutes min'),
+                ),
+                const SizedBox(height: 12),
+                SoftBox(
+                  index: 1,
+                  title: 'When',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (timestamp == null)
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: OutlinedButton.icon(
+                            onPressed: _pickDateTime,
+                            icon: const Icon(Icons.schedule),
+                            label: const Text('Add time'),
+                          ),
+                        )
+                      else
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${formatHeaderDate(timestamp)} · ${formatTime(timestamp)}',
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.edit),
+                              tooltip: 'Change time',
+                              onPressed: _pickDateTime,
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.clear),
+                              tooltip: 'Remove time',
+                              onPressed: _clearTime,
+                            ),
+                          ],
+                        ),
+                      if (timestamp == null) ...[
+                        const SizedBox(height: 8),
+                        if (_plannedDate == null)
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: OutlinedButton.icon(
+                              key: const Key('planDayButton'),
+                              onPressed: _pickPlannedDate,
+                              icon: const Icon(Icons.event),
+                              label: const Text('Plan for a day'),
                             ),
                           )
-                          .toList(),
-                      onChanged: (value) {
-                        if (value != null) setState(() => _duration = value);
-                      },
-                    ),
-                  ],
-                ),
-              ],
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  const Text('Collection'),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: collectionsAsync.when(
-                      data: (collections) => DropdownButton<int?>(
-                        key: const Key('collectionDropdown'),
-                        isExpanded: true,
-                        value: _collectionId,
-                        items: [
-                          const DropdownMenuItem<int?>(
-                            key: Key('collectionOption_none'),
-                            value: null,
-                            child: Text('None'),
-                          ),
-                          ...collections.map(
-                            (collection) => DropdownMenuItem<int?>(
-                              key: Key('collectionOption_${collection.id}'),
-                              value: collection.id,
-                              child: Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 8,
-                                    backgroundColor: Color(collection.color),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(collection.name),
-                                ],
+                        else
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Planned for ${formatHeaderDate(_plannedDate!)}',
+                                ),
                               ),
+                              IconButton(
+                                icon: const Icon(Icons.edit),
+                                tooltip: 'Change planned day',
+                                onPressed: _pickPlannedDate,
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.clear),
+                                tooltip: 'Remove planned day',
+                                onPressed: () =>
+                                    setState(() => _plannedDate = null),
+                              ),
+                            ],
+                          ),
+                      ],
+                      if (timestamp != null) ...[
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            const Text('Duration'),
+                            const SizedBox(width: 12),
+                            DropdownButton<int>(
+                              value: _duration ?? 30,
+                              items: durationOptionsFor(_duration ?? 30)
+                                  .map(
+                                    (minutes) => DropdownMenuItem(
+                                      value: minutes,
+                                      child: Text('$minutes min'),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (value) {
+                                if (value != null) {
+                                  setState(() => _duration = value);
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SoftBox(
+                  index: 2,
+                  title: 'Where',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Collection'),
+                          SizedBox(
+                            width: double.infinity,
+                            child: collectionsAsync.when(
+                              data: (collections) => DropdownButton<int?>(
+                                key: const Key('collectionDropdown'),
+                                isExpanded: true,
+                                value: _collectionId,
+                                items: [
+                                  const DropdownMenuItem<int?>(
+                                    key: Key('collectionOption_none'),
+                                    value: null,
+                                    child: Text('None'),
+                                  ),
+                                  ...collections.map(
+                                    (collection) => DropdownMenuItem<int?>(
+                                      key: Key(
+                                        'collectionOption_${collection.id}',
+                                      ),
+                                      value: collection.id,
+                                      child: Row(
+                                        children: [
+                                          CircleAvatar(
+                                            radius: 8,
+                                            backgroundColor: Color(
+                                              collection.color,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(collection.name),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                                onChanged: (value) =>
+                                    setState(() => _collectionId = value),
+                              ),
+                              loading: () => const SizedBox(
+                                height: 24,
+                                width: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                              error: (error, stackTrace) =>
+                                  Text('Error: $error'),
                             ),
                           ),
                         ],
-                        onChanged: (value) =>
-                            setState(() => _collectionId = value),
                       ),
-                      loading: () => const SizedBox(
-                        height: 24,
-                        width: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                      error: (error, stackTrace) => Text('Error: $error'),
-                    ),
+                      const SizedBox(height: 16),
+                      _bubbleColorRow(context),
+                    ],
                   ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              _bubbleColorRow(context),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -437,11 +488,12 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
       );
     }
 
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('Color'),
-        const SizedBox(width: 4),
-        Expanded(
+        SizedBox(
+          width: double.infinity,
           child: Wrap(
             children: [
               dot(
