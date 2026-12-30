@@ -125,6 +125,35 @@ void main() {
     await disposeApp(tester);
   });
 
+  testWidgets('a colored entry is a bubble of its own on Week', (tester) async {
+    final id = await repo.createEntry(
+      content: 'Water plants',
+      type: EntryType.task,
+    );
+    final other = await repo.createEntry(
+      content: 'Plain one',
+      type: EntryType.task,
+    );
+    final entry = (await repo.getById(id))!;
+    await repo.updateEntry(entry.copyWith(bubbleColor: const Value(1)));
+    await openApp(tester);
+    await tester.tap(find.text('Week'));
+    await tester.pumpAndSettle();
+
+    Color? fill(String text) => tester
+        .widget<Material>(
+          find
+              .ancestor(of: find.text(text), matching: find.byType(Material))
+              .first,
+        )
+        .color;
+
+    expect(other, isNot(id));
+    expect(fill('Water plants'), SoftPalette.stream.bubbles[1]);
+    expect(fill('Plain one'), Colors.transparent);
+    await disposeApp(tester);
+  });
+
   test('moving an entry to today keeps its color on the copy', () async {
     final id = await repo.createEntry(
       content: 'Carry on',
