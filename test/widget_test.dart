@@ -39,6 +39,10 @@ void main() {
   }
 
   testWidgets('shows bottom nav with four destinations', (tester) async {
+    // A phone-sized window; wider ones get a side rail.
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 

@@ -128,6 +128,8 @@ class EntryTile extends StatelessWidget {
 
     final tile = ListTile(
       tileColor: Colors.transparent,
+      // Rounded, so the hover and press highlight keep the soft look.
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       contentPadding: contentPadding,
       onTap: () => Navigator.push(
         context,

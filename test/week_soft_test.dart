@@ -196,13 +196,21 @@ void main() {
     await disposeApp(tester);
   });
 
-  testWidgets('on a 1200 dp window the week is centered, at most 640 dp wide', (
+  testWidgets('on a 1000 dp window the week is centered, at most 640 dp wide', (
     tester,
   ) async {
-    await openWeek(tester, size: const Size(1200, 3000));
+    await openWeek(tester, size: const Size(1000, 3000));
     final rect = tester.getRect(dayKey(inDays(1)));
     expect(rect.width, lessThanOrEqualTo(640));
-    expect(rect.center.dx, closeTo(600, 1));
+    expect(rect.center.dx, closeTo(_paneCenter(tester), 1));
     await disposeApp(tester);
   });
+}
+
+/// The middle of the area right of the side rail, where the content is
+/// centered on a laptop-sized window.
+double _paneCenter(WidgetTester tester) {
+  final railWidth = tester.getSize(find.byType(NavigationRail)).width;
+  final window = tester.view.physicalSize.width;
+  return railWidth + (window - railWidth) / 2;
 }
