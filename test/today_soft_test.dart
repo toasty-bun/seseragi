@@ -167,7 +167,7 @@ void main() {
   testWidgets('on a wide window the list is centered and at most 640 dp', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.physicalSize = const Size(1000, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await add('Water the plants');
@@ -175,7 +175,7 @@ void main() {
 
     final box = tester.getRect(find.byKey(anytime));
     expect(box.width, lessThanOrEqualTo(640));
-    expect(box.center.dx, closeTo(600, 1));
+    expect(box.center.dx, closeTo(_paneCenter(tester), 1));
 
     await disposeApp(tester);
   });
@@ -201,7 +201,7 @@ void main() {
   testWidgets('on a wide window the quick-add bar lines up with the list', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.physicalSize = const Size(1000, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await add('Water the plants');
@@ -209,8 +209,16 @@ void main() {
 
     final bar = tester.getRect(find.byType(QuickAddBar));
     expect(bar.width, lessThanOrEqualTo(640));
-    expect(bar.center.dx, closeTo(600, 1));
+    expect(bar.center.dx, closeTo(_paneCenter(tester), 1));
 
     await disposeApp(tester);
   });
+}
+
+/// The middle of the area right of the side rail, where the content is
+/// centered on a laptop-sized window.
+double _paneCenter(WidgetTester tester) {
+  final railWidth = tester.getSize(find.byType(NavigationRail)).width;
+  final window = tester.view.physicalSize.width;
+  return railWidth + (window - railWidth) / 2;
 }

@@ -184,6 +184,9 @@ class _QuickAddBarState extends ConsumerState<QuickAddBar> {
                         focusNode: _focusNode,
                         decoration: const InputDecoration(
                           hintText: 'Quick add...',
+                          // The box around the bar is the fill; a fill here
+                          // would show square corners inside it.
+                          filled: false,
                           border: InputBorder.none,
                         ),
                         textInputAction: TextInputAction.done,

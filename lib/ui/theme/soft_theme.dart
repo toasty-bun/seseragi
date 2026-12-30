@@ -108,6 +108,14 @@ ThemeData softTheme(SoftPalette palette) {
         text.labelMedium?.copyWith(color: palette.ink),
       ),
     ),
+    navigationRailTheme: NavigationRailThemeData(
+      elevation: 0,
+      backgroundColor: palette.boxes[2],
+      indicatorColor: palette.boxes[0],
+      indicatorShape: const StadiumBorder(),
+      selectedLabelTextStyle: text.labelMedium?.copyWith(color: palette.ink),
+      unselectedLabelTextStyle: text.labelMedium?.copyWith(color: palette.ink),
+    ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: palette.boxes[2],
       surfaceTintColor: Colors.transparent,

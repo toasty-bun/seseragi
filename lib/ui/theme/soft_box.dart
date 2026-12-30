@@ -72,10 +72,13 @@ class SoftBox extends StatelessWidget {
             if (title != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(22, 14, 8, 0),
-                child: Row(
+                // A wrap, so a wide action (large text, narrow pane) drops under
+                // the title instead of overflowing.
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Expanded(
-                      child: Semantics(
+                    Semantics(
                         header: true,
                         child: Text(
                           title.toUpperCase(),
@@ -92,7 +95,6 @@ class SoftBox extends StatelessWidget {
                           ),
                         ),
                       ),
-                    ),
                     ?action,
                   ],
                 ),

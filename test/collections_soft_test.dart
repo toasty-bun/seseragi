@@ -92,7 +92,7 @@ void main() {
   testWidgets('the list is centered and at most 640 dp wide on a wide window', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.physicalSize = const Size(1000, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final id = await add('Wide');
@@ -100,7 +100,7 @@ void main() {
 
     final rect = tester.getRect(find.byKey(Key('collectionBox_$id')));
     expect(rect.width, lessThanOrEqualTo(640));
-    expect(rect.center.dx, closeTo(600, 1));
+    expect(rect.center.dx, closeTo(_paneCenter(tester), 1));
     await disposeApp(tester);
   });
 
@@ -214,4 +214,12 @@ void main() {
     expect((decoration.border! as Border).top.color, SoftPalette.stream.ink);
     await disposeApp(tester);
   });
+}
+
+/// The middle of the area right of the side rail, where the content is
+/// centered on a laptop-sized window.
+double _paneCenter(WidgetTester tester) {
+  final railWidth = tester.getSize(find.byType(NavigationRail)).width;
+  final window = tester.view.physicalSize.width;
+  return railWidth + (window - railWidth) / 2;
 }

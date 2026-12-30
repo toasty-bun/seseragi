@@ -402,7 +402,8 @@ void main() {
       testWidgets('there are four tabs', (tester) async {
         await pumpApp(tester, tall: true);
 
-        expect(find.byType(NavigationDestination), findsNWidgets(4));
+        // A laptop-sized window, so the destinations are in the side rail.
+        expect(find.byType(NavigationRail), findsOneWidget);
         for (final label in ['Today', 'Timeline', 'Week', 'Collections']) {
           expect(find.text(label), findsOneWidget, reason: label);
         }
