@@ -36,6 +36,8 @@ class CollectionTile extends ConsumerWidget {
 
     return ListTile(
       onTap: onTap,
+      contentPadding: EdgeInsets.zero,
+      tileColor: Colors.transparent,
       leading: CollectionDot(color: Color(collection.color)),
       title: Text(collection.name),
       subtitle: isHabit && collection.habitWeekdays != null

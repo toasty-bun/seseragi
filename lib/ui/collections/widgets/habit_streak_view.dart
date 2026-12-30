@@ -16,7 +16,7 @@ class HabitStreakView extends StatelessWidget {
     final today = dateOnly(DateTime.now());
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

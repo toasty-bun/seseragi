@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/collection_providers.dart';
 import '../backup/backup_screen.dart';
 import '../onboarding/walkthrough_screen.dart';
+import '../theme/leaf_decoration.dart';
+import '../theme/soft_box.dart';
+import '../theme/soft_content.dart';
 import 'collection_detail_screen.dart';
 import 'widgets/collection_tile.dart';
 import 'widgets/create_collection_sheet.dart';
@@ -17,7 +20,16 @@ class CollectionsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Collections'),
+        title: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text('Collections', overflow: TextOverflow.ellipsis),
+            ),
+            SizedBox(width: 8),
+            LeafDecoration(size: 24),
+          ],
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.help_outline),
@@ -39,22 +51,40 @@ class CollectionsScreen extends ConsumerWidget {
           if (collections.isEmpty) {
             return const Center(child: Text('No collections yet'));
           }
-          return ListView.separated(
-            itemCount: collections.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, index) {
-              final collection = collections[index];
-              return CollectionTile(
-                collection: collection,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        CollectionDetailScreen(collectionId: collection.id),
-                  ),
+          return Stack(
+            children: [
+              // Peeks out from behind the boxes at the right edge.
+              const Positioned(
+                right: -14,
+                top: 24,
+                child: LeafDecoration(size: 40, angleDegrees: -25),
+              ),
+              SoftContent(
+                child: ListView.separated(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  itemCount: collections.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final collection = collections[index];
+                    return SoftBox(
+                      key: Key('collectionBox_${collection.id}'),
+                      index: index,
+                      child: CollectionTile(
+                        collection: collection,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => CollectionDetailScreen(
+                              collectionId: collection.id,
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
-              );
-            },
+              ),
+            ],
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),

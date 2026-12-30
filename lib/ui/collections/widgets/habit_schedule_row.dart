@@ -27,7 +27,7 @@ class HabitScheduleRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 4, 4),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
           const Icon(Icons.repeat),
