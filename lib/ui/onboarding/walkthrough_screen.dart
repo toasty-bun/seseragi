@@ -1,5 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/leaf_decoration.dart';
+import '../theme/soft_box.dart';
+import '../theme/soft_content.dart';
+import '../theme/soft_theme.dart';
+
 class _WalkthroughPage {
   const _WalkthroughPage(this.icon, this.title, this.body);
 
@@ -83,6 +88,7 @@ class _WalkthroughScreenState extends State<WalkthroughScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final palette = softOf(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -105,31 +111,60 @@ class _WalkthroughScreenState extends State<WalkthroughScreen> {
                 controller: _controller,
                 onPageChanged: (page) => setState(() => _page = page),
                 children: [
-                  for (final page in _pages)
-                    SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(horizontal: 32),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const SizedBox(height: 24),
-                          Icon(
-                            page.icon,
-                            size: 72,
-                            color: theme.colorScheme.primary,
+                  for (var i = 0; i < _pages.length; i++)
+                    LayoutBuilder(
+                      builder: (context, constraints) => SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
                           ),
-                          const SizedBox(height: 24),
-                          Text(
-                            page.title,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.headlineSmall,
+                          child: Center(
+                            child: SoftContent(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 24,
+                                ),
+                                child: SoftBox(
+                                  index: i,
+                                  child: Column(
+                                    children: [
+                                      const SizedBox(height: 8),
+                                      Stack(
+                                        clipBehavior: Clip.none,
+                                        alignment: Alignment.center,
+                                        children: [
+                                          const Positioned(
+                                            right: -46,
+                                            top: -6,
+                                            child: LeafDecoration(size: 30),
+                                          ),
+                                          Icon(
+                                            _pages[i].icon,
+                                            size: 64,
+                                            color: palette.ink,
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 20),
+                                      Text(
+                                        _pages[i].title,
+                                        textAlign: TextAlign.center,
+                                        style: theme.textTheme.headlineSmall,
+                                      ),
+                                      const SizedBox(height: 16),
+                                      Text(
+                                        _pages[i].body,
+                                        textAlign: TextAlign.center,
+                                        style: theme.textTheme.bodyLarge,
+                                      ),
+                                      const SizedBox(height: 8),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
-                          const SizedBox(height: 16),
-                          Text(
-                            page.body,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyLarge,
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                 ],
@@ -145,9 +180,7 @@ class _WalkthroughScreenState extends State<WalkthroughScreen> {
                     width: i == _page ? 20 : 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: i == _page
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.outlineVariant,
+                      color: i == _page ? palette.ink : palette.line,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),

@@ -55,6 +55,10 @@ void main() {
   }
 
   Future<void> openBackupScreen(WidgetTester tester) async {
+    // The soft boxes make the screen taller than the default test window.
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [

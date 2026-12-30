@@ -5,6 +5,10 @@ import '../../data/repositories/backup_repository.dart';
 import '../../providers/backup_providers.dart';
 import '../../providers/settings_providers.dart';
 import '../../services/auto_backup_service.dart';
+import '../theme/leaf_decoration.dart';
+import '../theme/soft_box.dart';
+import '../theme/soft_content.dart';
+import '../theme/soft_theme.dart';
 
 /// Export everything to a file, or replace everything from one, and browse the
 /// automatic backups kept on this device.
@@ -158,99 +162,135 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Backup and restore')),
-      body: ListView(
-        children: [
-          if (_busy) const LinearProgressIndicator(),
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text(
-              'Your journal lives only on this device. Save a backup file '
-              'somewhere safe, and restore it here or on another device.',
+      body: SoftContent(
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            if (_busy) const LinearProgressIndicator(),
+            const Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: EdgeInsets.only(right: 8, top: 4),
+                child: LeafDecoration(size: 28),
+              ),
             ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.upload_file),
-            title: const Text('Export backup'),
-            subtitle: const Text('Save all entries and collections to a file'),
-            enabled: !_busy,
-            onTap: _export,
-          ),
-          ListTile(
-            leading: const Icon(Icons.restore),
-            title: const Text('Restore from backup'),
-            subtitle: const Text('Replace everything with a backup file'),
-            enabled: !_busy,
-            onTap: _restoreFromFile,
-          ),
-          const Divider(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: Text(
-              'Automatic backups',
-              style: Theme.of(context).textTheme.titleMedium,
+            SoftBox(
+              index: 0,
+              emphasized: true,
+              child: const Text(
+                'Your journal lives only on this device. Save a backup file '
+                'somewhere safe, and restore it here or on another device.',
+              ),
             ),
-          ),
-          SwitchListTile(
-            key: const Key('autoBackupSwitch'),
-            title: const Text('Back up automatically'),
-            subtitle: Text(
-              enabled
-                  ? 'Saved on this device once a day, keeping the last '
-                        '${AutoBackupService.keepDaily}.'
-                  : 'Off. Restoring still saves a copy of what it replaces.',
-            ),
-            value: enabled,
-            onChanged: _busy ? null : _setAutoBackup,
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              'These help if something goes wrong in the app; they won\'t '
-              'survive losing the device, so export a file now and then too.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
-          stored.when(
-            data: (backups) => backups.isEmpty
-                ? const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text('No automatic backups yet.'),
-                  )
-                : Column(
-                    children: [
-                      for (final backup in backups)
-                        ListTile(
-                          key: Key('storedBackup_${backup.name}'),
-                          leading: Icon(
-                            backup.kind == BackupKind.daily
-                                ? Icons.event_available_outlined
-                                : Icons.undo,
-                          ),
-                          title: Text(describeStoredBackup(backup)),
-                          subtitle: const Text('Tap to restore'),
-                          enabled: !_busy,
-                          onTap: () => _restoreFromStored(backup),
-                        ),
-                    ],
+            const SizedBox(height: 12),
+            SoftBox(
+              index: 1,
+              title: 'Backup file',
+              child: Column(
+                children: [
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.upload_file),
+                    title: const Text('Export backup'),
+                    subtitle: const Text(
+                      'Save all entries and collections to a file',
+                    ),
+                    enabled: !_busy,
+                    onTap: _export,
                   ),
-            loading: () => const Padding(
-              padding: EdgeInsets.all(16),
-              child: LinearProgressIndicator(),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.restore),
+                    title: const Text('Restore from backup'),
+                    subtitle: const Text(
+                      'Replace everything with a backup file',
+                    ),
+                    enabled: !_busy,
+                    onTap: _restoreFromFile,
+                  ),
+                ],
+              ),
             ),
-            error: (error, stackTrace) => Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text('Couldn\'t list backups: $error'),
+            const SizedBox(height: 12),
+            SoftBox(
+              index: 2,
+              title: 'Automatic backups',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SwitchListTile(
+                    key: const Key('autoBackupSwitch'),
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Back up automatically'),
+                    subtitle: Text(
+                      enabled
+                          ? 'Saved on this device once a day, keeping the last '
+                                '${AutoBackupService.keepDaily}.'
+                          : 'Off. Restoring still saves a copy of what it '
+                                'replaces.',
+                    ),
+                    value: enabled,
+                    onChanged: _busy ? null : _setAutoBackup,
+                  ),
+                  Text(
+                    'These help if something goes wrong in the app; they '
+                    'won\'t survive losing the device, so export a file now '
+                    'and then too.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: softOf(context).mute,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          if (stored.value case final backups? when backups.isNotEmpty)
-            ListTile(
-              key: const Key('deleteStoredBackups'),
-              leading: const Icon(Icons.delete_outline),
-              title: const Text('Delete automatic backups'),
-              enabled: !_busy,
-              onTap: () => _deleteStored(backups.length),
+            const SizedBox(height: 12),
+            SoftBox(
+              index: 3,
+              title: 'On this device',
+              child: Column(
+                children: [
+                  stored.when(
+                    data: (backups) => backups.isEmpty
+                        ? const Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text('No automatic backups yet.'),
+                          )
+                        : Column(
+                            children: [
+                              for (final backup in backups)
+                                ListTile(
+                                  key: Key('storedBackup_${backup.name}'),
+                                  contentPadding: EdgeInsets.zero,
+                                  leading: Icon(
+                                    backup.kind == BackupKind.daily
+                                        ? Icons.event_available_outlined
+                                        : Icons.undo,
+                                  ),
+                                  title: Text(describeStoredBackup(backup)),
+                                  subtitle: const Text('Tap to restore'),
+                                  enabled: !_busy,
+                                  onTap: () => _restoreFromStored(backup),
+                                ),
+                            ],
+                          ),
+                    loading: () => const LinearProgressIndicator(),
+                    error: (error, stackTrace) =>
+                        Text('Couldn\'t list backups: $error'),
+                  ),
+                  if (stored.value case final backups? when backups.isNotEmpty)
+                    ListTile(
+                      key: const Key('deleteStoredBackups'),
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.delete_outline),
+                      title: const Text('Delete automatic backups'),
+                      enabled: !_busy,
+                      onTap: () => _deleteStored(backups.length),
+                    ),
+                ],
+              ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }
