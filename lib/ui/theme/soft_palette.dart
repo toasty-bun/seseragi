@@ -15,6 +15,7 @@ class SoftPalette {
     required this.leaf,
     required this.flame,
     required this.pills,
+    required this.bubbles,
   });
 
   final String name;
@@ -32,6 +33,13 @@ class SoftPalette {
   final Color flame;
   final List<Color> pills;
 
+  /// Colors an entry can be given by choice, in the order of [bubbleNames].
+  /// Ink reads on every one.
+  final List<Color> bubbles;
+
+  /// What each of [bubbles] is called, for people using a screen reader.
+  static const bubbleNames = ['Rose', 'Sand', 'Sage', 'Sky', 'Lilac'];
+
   static const stream = SoftPalette(
     name: 'Stream',
     brightness: Brightness.light,
@@ -48,6 +56,13 @@ class SoftPalette {
     leaf: Color(0xFF2F6B4F),
     flame: Color(0xFFB4530A),
     pills: [Color(0xFFBFE0DC), Color(0xFFF3D9A8), Color(0xFFD9D2EE)],
+    bubbles: [
+      Color(0xFFF6CBC4),
+      Color(0xFFF3D9A8),
+      Color(0xFFCDE5C3),
+      Color(0xFFC3E0EE),
+      Color(0xFFDCD2F0),
+    ],
   );
 
   static const sage = SoftPalette(
@@ -66,6 +81,13 @@ class SoftPalette {
     leaf: Color(0xFF4B6B2A),
     flame: Color(0xFF9A4A10),
     pills: [Color(0xFFD5E4C0), Color(0xFFF1D9B4), Color(0xFFE3DAE8)],
+    bubbles: [
+      Color(0xFFF3CFC4),
+      Color(0xFFF1D9B4),
+      Color(0xFFD5E4C0),
+      Color(0xFFCADFE6),
+      Color(0xFFE0D4EA),
+    ],
   );
 
   static const dusk = SoftPalette(
@@ -84,7 +106,21 @@ class SoftPalette {
     leaf: Color(0xFF9FC7A8),
     flame: Color(0xFFFFB067),
     pills: [Color(0xFF4A3F66), Color(0xFF5C4A52), Color(0xFF3E4A5E)],
+    bubbles: [
+      Color(0xFF5E3F55),
+      Color(0xFF5C4E3A),
+      Color(0xFF3F5A4A),
+      Color(0xFF3C5568),
+      Color(0xFF50427A),
+    ],
   );
+
+  /// The bubble color at [index], or null for none or a position this
+  /// version doesn't know (an entry from a newer backup).
+  Color? bubbleAt(int? index) =>
+      index == null || index < 0 || index >= bubbles.length
+      ? null
+      : bubbles[index];
 
   static const List<SoftPalette> all = [stream, sage, dusk];
 }

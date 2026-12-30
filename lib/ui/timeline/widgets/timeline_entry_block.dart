@@ -25,8 +25,10 @@ class TimelineEntryBlock extends ConsumerWidget {
   final double height;
 
   /// Finished, dropped and moved entries sit in the neutral fill; the rest
-  /// take a color for their type. Ink reads on all of them.
+  /// take a color for their type, unless one was chosen. Ink reads on all of them.
   Color _color(SoftPalette palette) {
+    final chosen = palette.bubbleAt(entry.bubbleColor);
+    if (chosen != null) return chosen;
     if (entry.status != EntryStatus.open) return palette.boxes[3];
     return switch (entry.type) {
       EntryType.task => palette.boxes[0],

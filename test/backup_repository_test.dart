@@ -151,6 +151,27 @@ void main() {
       expect(statuses, {'open', 'done', 'migrated', 'dropped'});
     });
 
+    test('an entry keeps its bubble color through a backup and restore',
+        () async {
+      final id = await source.entries.createEntry(
+        content: 'Colored',
+        type: EntryType.task,
+      );
+      final entry = (await source.entries.getById(id))!;
+      await source.entries.updateEntry(
+        entry.copyWith(bubbleColor: const Value(3)),
+      );
+      await source.entries.createEntry(content: 'Plain', type: EntryType.task);
+
+      await target.backup.restoreFromJson(await source.backup.exportJson());
+
+      final colors = {
+        for (final e in await target.allEntries()) e.content: e.bubbleColor,
+      };
+      expect(colors['Colored'], 3);
+      expect(colors['Plain'], isNull);
+    });
+
     test('restoring replaces what was there rather than merging', () async {
       await source.seed();
       await target.entries.createEntry(

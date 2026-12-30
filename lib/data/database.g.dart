@@ -681,6 +681,17 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _bubbleColorMeta = const VerificationMeta(
+    'bubbleColor',
+  );
+  @override
+  late final GeneratedColumn<int> bubbleColor = GeneratedColumn<int>(
+    'bubble_color',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -693,6 +704,7 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
     createdAt,
     plannedDate,
     moveCount,
+    bubbleColor,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -759,6 +771,15 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
         moveCount.isAcceptableOrUnknown(data['move_count']!, _moveCountMeta),
       );
     }
+    if (data.containsKey('bubble_color')) {
+      context.handle(
+        _bubbleColorMeta,
+        bubbleColor.isAcceptableOrUnknown(
+          data['bubble_color']!,
+          _bubbleColorMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -812,6 +833,10 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
         DriftSqlType.int,
         data['${effectivePrefix}move_count'],
       )!,
+      bubbleColor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bubble_color'],
+      ),
     );
   }
 
@@ -843,6 +868,10 @@ class Entry extends DataClass implements Insertable<Entry> {
   /// How many times this task has been moved to another day (to today or to a
   /// chosen day). A moved copy carries its original's count plus one.
   final int moveCount;
+
+  /// Which of the soft bubble colors this entry has been given (a position in
+  /// `SoftPalette.bubbles`), or null for the default look.
+  final int? bubbleColor;
   const Entry({
     required this.id,
     required this.content,
@@ -854,6 +883,7 @@ class Entry extends DataClass implements Insertable<Entry> {
     required this.createdAt,
     this.plannedDate,
     required this.moveCount,
+    this.bubbleColor,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -882,6 +912,9 @@ class Entry extends DataClass implements Insertable<Entry> {
       map['planned_date'] = Variable<DateTime>(plannedDate);
     }
     map['move_count'] = Variable<int>(moveCount);
+    if (!nullToAbsent || bubbleColor != null) {
+      map['bubble_color'] = Variable<int>(bubbleColor);
+    }
     return map;
   }
 
@@ -905,6 +938,9 @@ class Entry extends DataClass implements Insertable<Entry> {
           ? const Value.absent()
           : Value(plannedDate),
       moveCount: Value(moveCount),
+      bubbleColor: bubbleColor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bubbleColor),
     );
   }
 
@@ -928,6 +964,7 @@ class Entry extends DataClass implements Insertable<Entry> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       plannedDate: serializer.fromJson<DateTime?>(json['plannedDate']),
       moveCount: serializer.fromJson<int>(json['moveCount']),
+      bubbleColor: serializer.fromJson<int?>(json['bubbleColor']),
     );
   }
   @override
@@ -946,6 +983,7 @@ class Entry extends DataClass implements Insertable<Entry> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'plannedDate': serializer.toJson<DateTime?>(plannedDate),
       'moveCount': serializer.toJson<int>(moveCount),
+      'bubbleColor': serializer.toJson<int?>(bubbleColor),
     };
   }
 
@@ -960,6 +998,7 @@ class Entry extends DataClass implements Insertable<Entry> {
     DateTime? createdAt,
     Value<DateTime?> plannedDate = const Value.absent(),
     int? moveCount,
+    Value<int?> bubbleColor = const Value.absent(),
   }) => Entry(
     id: id ?? this.id,
     content: content ?? this.content,
@@ -971,6 +1010,7 @@ class Entry extends DataClass implements Insertable<Entry> {
     createdAt: createdAt ?? this.createdAt,
     plannedDate: plannedDate.present ? plannedDate.value : this.plannedDate,
     moveCount: moveCount ?? this.moveCount,
+    bubbleColor: bubbleColor.present ? bubbleColor.value : this.bubbleColor,
   );
   Entry copyWithCompanion(EntriesCompanion data) {
     return Entry(
@@ -988,6 +1028,9 @@ class Entry extends DataClass implements Insertable<Entry> {
           ? data.plannedDate.value
           : this.plannedDate,
       moveCount: data.moveCount.present ? data.moveCount.value : this.moveCount,
+      bubbleColor: data.bubbleColor.present
+          ? data.bubbleColor.value
+          : this.bubbleColor,
     );
   }
 
@@ -1003,7 +1046,8 @@ class Entry extends DataClass implements Insertable<Entry> {
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
           ..write('plannedDate: $plannedDate, ')
-          ..write('moveCount: $moveCount')
+          ..write('moveCount: $moveCount, ')
+          ..write('bubbleColor: $bubbleColor')
           ..write(')'))
         .toString();
   }
@@ -1020,6 +1064,7 @@ class Entry extends DataClass implements Insertable<Entry> {
     createdAt,
     plannedDate,
     moveCount,
+    bubbleColor,
   );
   @override
   bool operator ==(Object other) =>
@@ -1034,7 +1079,8 @@ class Entry extends DataClass implements Insertable<Entry> {
           other.status == this.status &&
           other.createdAt == this.createdAt &&
           other.plannedDate == this.plannedDate &&
-          other.moveCount == this.moveCount);
+          other.moveCount == this.moveCount &&
+          other.bubbleColor == this.bubbleColor);
 }
 
 class EntriesCompanion extends UpdateCompanion<Entry> {
@@ -1048,6 +1094,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
   final Value<DateTime> createdAt;
   final Value<DateTime?> plannedDate;
   final Value<int> moveCount;
+  final Value<int?> bubbleColor;
   const EntriesCompanion({
     this.id = const Value.absent(),
     this.content = const Value.absent(),
@@ -1059,6 +1106,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     this.createdAt = const Value.absent(),
     this.plannedDate = const Value.absent(),
     this.moveCount = const Value.absent(),
+    this.bubbleColor = const Value.absent(),
   });
   EntriesCompanion.insert({
     this.id = const Value.absent(),
@@ -1071,6 +1119,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     this.createdAt = const Value.absent(),
     this.plannedDate = const Value.absent(),
     this.moveCount = const Value.absent(),
+    this.bubbleColor = const Value.absent(),
   }) : content = Value(content),
        type = Value(type),
        status = Value(status);
@@ -1085,6 +1134,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? plannedDate,
     Expression<int>? moveCount,
+    Expression<int>? bubbleColor,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1097,6 +1147,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
       if (createdAt != null) 'created_at': createdAt,
       if (plannedDate != null) 'planned_date': plannedDate,
       if (moveCount != null) 'move_count': moveCount,
+      if (bubbleColor != null) 'bubble_color': bubbleColor,
     });
   }
 
@@ -1111,6 +1162,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     Value<DateTime>? createdAt,
     Value<DateTime?>? plannedDate,
     Value<int>? moveCount,
+    Value<int?>? bubbleColor,
   }) {
     return EntriesCompanion(
       id: id ?? this.id,
@@ -1123,6 +1175,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
       createdAt: createdAt ?? this.createdAt,
       plannedDate: plannedDate ?? this.plannedDate,
       moveCount: moveCount ?? this.moveCount,
+      bubbleColor: bubbleColor ?? this.bubbleColor,
     );
   }
 
@@ -1163,6 +1216,9 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     if (moveCount.present) {
       map['move_count'] = Variable<int>(moveCount.value);
     }
+    if (bubbleColor.present) {
+      map['bubble_color'] = Variable<int>(bubbleColor.value);
+    }
     return map;
   }
 
@@ -1178,7 +1234,8 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
           ..write('plannedDate: $plannedDate, ')
-          ..write('moveCount: $moveCount')
+          ..write('moveCount: $moveCount, ')
+          ..write('bubbleColor: $bubbleColor')
           ..write(')'))
         .toString();
   }
@@ -1592,6 +1649,7 @@ typedef $$EntriesTableCreateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime?> plannedDate,
       Value<int> moveCount,
+      Value<int?> bubbleColor,
     });
 typedef $$EntriesTableUpdateCompanionBuilder =
     EntriesCompanion Function({
@@ -1605,6 +1663,7 @@ typedef $$EntriesTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime?> plannedDate,
       Value<int> moveCount,
+      Value<int?> bubbleColor,
     });
 
 final class $$EntriesTableReferences
@@ -1682,6 +1741,11 @@ class $$EntriesTableFilterComposer
 
   ColumnFilters<int> get moveCount => $composableBuilder(
     column: $table.moveCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bubbleColor => $composableBuilder(
+    column: $table.bubbleColor,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1763,6 +1827,11 @@ class $$EntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get bubbleColor => $composableBuilder(
+    column: $table.bubbleColor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CollectionsTableOrderingComposer get collectionId {
     final $$CollectionsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -1824,6 +1893,11 @@ class $$EntriesTableAnnotationComposer
 
   GeneratedColumn<int> get moveCount =>
       $composableBuilder(column: $table.moveCount, builder: (column) => column);
+
+  GeneratedColumn<int> get bubbleColor => $composableBuilder(
+    column: $table.bubbleColor,
+    builder: (column) => column,
+  );
 
   $$CollectionsTableAnnotationComposer get collectionId {
     final $$CollectionsTableAnnotationComposer composer = $composerBuilder(
@@ -1887,6 +1961,7 @@ class $$EntriesTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> plannedDate = const Value.absent(),
                 Value<int> moveCount = const Value.absent(),
+                Value<int?> bubbleColor = const Value.absent(),
               }) => EntriesCompanion(
                 id: id,
                 content: content,
@@ -1898,6 +1973,7 @@ class $$EntriesTableTableManager
                 createdAt: createdAt,
                 plannedDate: plannedDate,
                 moveCount: moveCount,
+                bubbleColor: bubbleColor,
               ),
           createCompanionCallback:
               ({
@@ -1911,6 +1987,7 @@ class $$EntriesTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> plannedDate = const Value.absent(),
                 Value<int> moveCount = const Value.absent(),
+                Value<int?> bubbleColor = const Value.absent(),
               }) => EntriesCompanion.insert(
                 id: id,
                 content: content,
@@ -1922,6 +1999,7 @@ class $$EntriesTableTableManager
                 createdAt: createdAt,
                 plannedDate: plannedDate,
                 moveCount: moveCount,
+                bubbleColor: bubbleColor,
               ),
           withReferenceMapper: (p0) => p0
               .map(

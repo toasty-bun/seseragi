@@ -31,6 +31,25 @@ void main() {
     }
   });
 
+  test('every palette has a bubble color for each name, and ink reads on it', () {
+    for (final p in SoftPalette.all) {
+      expect(p.bubbles, hasLength(SoftPalette.bubbleNames.length),
+          reason: p.name);
+      for (final fill in p.bubbles) {
+        expect(contrastRatio(p.ink, fill), greaterThanOrEqualTo(4.5),
+            reason: '${p.name} ink on bubble $fill');
+      }
+    }
+  });
+
+  test('an unknown or missing bubble color position means no color', () {
+    const p = SoftPalette.stream;
+    expect(p.bubbleAt(null), isNull);
+    expect(p.bubbleAt(-1), isNull);
+    expect(p.bubbleAt(99), isNull);
+    expect(p.bubbleAt(0), p.bubbles[0]);
+  });
+
   test('Stream matches the agreed mockup', () {
     const p = SoftPalette.stream;
     expect(p.bg, const Color(0xFFF3F8F6));

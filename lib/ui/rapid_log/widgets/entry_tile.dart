@@ -127,11 +127,19 @@ class EntryTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final strikethrough = _isDone || _isDropped;
 
+    final bubble = maybeSoftOf(context)?.bubbleAt(entry.bubbleColor);
+    // A chosen color fills the rounded tile, with a little room inside it.
+    final padding = bubble == null
+        ? contentPadding
+        : (contentPadding ?? const EdgeInsets.symmetric(horizontal: 16)).add(
+            const EdgeInsets.symmetric(horizontal: 8),
+          );
+
     final tile = ListTile(
-      tileColor: Colors.transparent,
+      tileColor: bubble ?? Colors.transparent,
       // Rounded, so the hover and press highlight keep the soft look.
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      contentPadding: contentPadding,
+      contentPadding: padding,
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => EditEntryScreen(entry: entry)),

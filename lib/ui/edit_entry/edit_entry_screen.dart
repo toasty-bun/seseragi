@@ -9,6 +9,8 @@ import '../../util/date_format.dart';
 import '../../util/duration_options.dart';
 import '../common/entry_actions.dart';
 import '../common/entry_actions_sheet.dart';
+import '../theme/soft_palette.dart';
+import '../theme/soft_theme.dart';
 
 enum _LeaveChoice { keepEditing, discard, save }
 
@@ -31,6 +33,7 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
   DateTime? _plannedDate;
   int? _duration;
   int? _collectionId;
+  int? _bubbleColor;
 
   static const _typeLabels = {
     EntryType.task: 'Task',
@@ -45,6 +48,7 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
     _plannedDate = widget.entry.plannedDate;
     _duration = widget.entry.duration;
     _collectionId = widget.entry.collectionId;
+    _bubbleColor = widget.entry.bubbleColor;
     // Typing changes whether there is anything to lose.
     _contentController.addListener(() => setState(() {}));
   }
@@ -114,6 +118,7 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
     plannedDate: Value(_timestamp == null ? _plannedDate : null),
     duration: Value(_timestamp == null ? null : _duration),
     collectionId: Value(_collectionId),
+    bubbleColor: Value(_bubbleColor),
   );
 
   /// Whether leaving now would throw something away.
@@ -377,10 +382,85 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
                   ),
                 ],
               ),
+              const SizedBox(height: 16),
+              _bubbleColorRow(context),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  /// A row of dots to color this entry's bubble, or clear the color.
+  Widget _bubbleColorRow(BuildContext context) {
+    final palette = maybeSoftOf(context) ?? SoftPalette.stream;
+
+    Widget dot({
+      required Key key,
+      required String label,
+      required Color? color,
+      required int? value,
+    }) {
+      final selected = _bubbleColor == value;
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        child: InkResponse(
+          key: key,
+          radius: 24,
+          onTap: () => setState(() => _bubbleColor = value),
+          child: Container(
+            // 48 dp to tap, 28 dp to look at.
+            width: 48,
+            height: 48,
+            alignment: Alignment.center,
+            child: Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: color,
+                border: Border.all(
+                  color: palette.ink,
+                  width: selected ? 2.5 : 1,
+                ),
+              ),
+              child: color == null
+                  ? Icon(Icons.block, size: 16, color: palette.ink)
+                  : selected
+                  ? Icon(Icons.done, size: 16, color: palette.ink)
+                  : null,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        const Text('Color'),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Wrap(
+            children: [
+              dot(
+                key: const Key('bubbleColor_none'),
+                label: 'No color',
+                color: null,
+                value: null,
+              ),
+              for (var i = 0; i < palette.bubbles.length; i++)
+                dot(
+                  key: Key('bubbleColor_$i'),
+                  label: SoftPalette.bubbleNames[i],
+                  color: palette.bubbles[i],
+                  value: i,
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

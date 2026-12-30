@@ -27,6 +27,11 @@ class SoftColors extends ThemeExtension<SoftColors> {
 SoftPalette softOf(BuildContext context) =>
     Theme.of(context).extension<SoftColors>()!.palette;
 
+/// Like [softOf], but null where the theme isn't the soft one (a bare
+/// MaterialApp, as in some tests).
+SoftPalette? maybeSoftOf(BuildContext context) =>
+    Theme.of(context).extension<SoftColors>()?.palette;
+
 TextStyle _heading(TextStyle? base, Color ink) => (base ?? const TextStyle())
     .copyWith(
       fontFamily: headingFont,

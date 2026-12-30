@@ -99,6 +99,7 @@ class BackupRepository {
             'collectionId': e.collectionId,
             'createdAt': _date(e.createdAt),
             'moveCount': e.moveCount,
+            'bubbleColor': e.bubbleColor,
           },
       ],
     };
@@ -232,6 +233,7 @@ class BackupRepository {
           collectionId: Value(collectionId),
           createdAt: Value(_requiredDate(map, 'createdAt')),
           moveCount: Value(_optionalMoveCount(map, 'moveCount')),
+          bubbleColor: Value(_optionalBubbleColor(map, 'bubbleColor')),
         ),
       );
     }
@@ -312,6 +314,16 @@ int _optionalMoveCount(Map<String, Object?> map, String key) {
     throw BackupFormatException('"$key" cannot be negative.');
   }
   return value ?? 0;
+}
+
+/// A bubble color position: empty, or a whole number from 0 up. Positions
+/// past the colors this app version knows simply show the default look.
+int? _optionalBubbleColor(Map<String, Object?> map, String key) {
+  final value = _optionalInt(map, key);
+  if (value != null && value < 0) {
+    throw BackupFormatException('"$key" cannot be negative.');
+  }
+  return value;
 }
 
 /// A length in minutes: empty, or a whole number greater than zero.

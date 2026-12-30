@@ -97,6 +97,22 @@ CREATE TABLE entries (
   move_count INTEGER NOT NULL DEFAULT 0
 )''';
 
+const _entriesV7Ddl = '''
+CREATE TABLE entries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  content TEXT NOT NULL,
+  type INTEGER NOT NULL,
+  timestamp INTEGER NULL,
+  duration INTEGER NULL,
+  collection_id INTEGER NULL REFERENCES collections (id) ON DELETE SET NULL,
+  status INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+    DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+  planned_date INTEGER NULL,
+  move_count INTEGER NOT NULL DEFAULT 0,
+  bubble_color INTEGER NULL
+)''';
+
 const _created = 1700000000; // 2023-11-14T22:13:20Z, as unix seconds
 const _generated = 1700006400;
 
@@ -319,7 +335,7 @@ void main() {
         NativeDatabase.memory(
           setup: (raw) {
             raw.execute(_collectionsV5Ddl);
-            raw.execute(_entriesV6Ddl);
+            raw.execute(_entriesV7Ddl);
             raw.execute('''
             INSERT INTO collections
               (id, name, color, template_type, created_at,
@@ -330,9 +346,9 @@ void main() {
             raw.execute('''
             INSERT INTO entries
               (id, content, type, status, created_at, planned_date,
-               move_count)
-            VALUES (1, 'Plan ahead', 0, 0, $_created, $_generated, 3)''');
-            raw.execute('PRAGMA user_version = 6');
+               move_count, bubble_color)
+            VALUES (1, 'Plan ahead', 0, 0, $_created, $_generated, 3, 2)''');
+            raw.execute('PRAGMA user_version = 7');
           },
         ),
       );
@@ -348,7 +364,35 @@ void main() {
         DateTime.fromMillisecondsSinceEpoch(_generated * 1000),
       );
       expect(entry.moveCount, 3);
-      expect(await _userVersion(db), 6);
+      expect(entry.bubbleColor, 2);
+      expect(await _userVersion(db), 7);
     },
   );
+
+  test('upgrading from v6 adds the bubble color as none and keeps the rest',
+      () async {
+    final db = AppDatabase.forTesting(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute(_collectionsV5Ddl);
+          raw.execute(_entriesV6Ddl);
+          raw.execute('''
+            INSERT INTO entries
+              (id, content, type, status, created_at, move_count)
+            VALUES (1, 'Plan ahead', 0, 0, $_created, 3)''');
+          raw.execute('PRAGMA user_version = 6');
+        },
+      ),
+    );
+    addTearDown(db.close);
+
+    final entry = await db.select(db.entries).getSingle();
+    expect(entry.content, 'Plan ahead');
+    expect(entry.moveCount, 3);
+    expect(entry.bubbleColor, isNull);
+    expect(await _userVersion(db), 7);
+
+    await db.entriesDao.updateEntry(entry.copyWith(bubbleColor: const Value(4)));
+    expect((await db.select(db.entries).getSingle()).bubbleColor, 4);
+  });
 }
