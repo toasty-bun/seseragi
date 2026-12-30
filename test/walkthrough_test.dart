@@ -6,6 +6,8 @@ import 'package:seseragi/providers/notification_providers.dart';
 import 'package:seseragi/providers/settings_providers.dart';
 import 'package:seseragi/services/key_value_store.dart';
 import 'package:seseragi/ui/app.dart';
+import 'package:seseragi/ui/theme/soft_palette.dart';
+import 'package:seseragi/ui/theme/soft_theme.dart';
 import 'package:seseragi/ui/onboarding/walkthrough_screen.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
@@ -92,6 +94,7 @@ void main() {
     Future<void> openIt(WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          theme: softTheme(SoftPalette.stream),
           home: Builder(
             builder: (context) => Scaffold(
               body: Center(
