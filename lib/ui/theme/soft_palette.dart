@@ -13,6 +13,7 @@ class SoftPalette {
     required this.mute,
     required this.line,
     required this.leaf,
+    required this.flame,
     required this.pills,
   });
 
@@ -26,6 +27,9 @@ class SoftPalette {
   final Color mute;
   final Color line;
   final Color leaf;
+
+  /// Warm accent for streak flames and the timeline's now-line.
+  final Color flame;
   final List<Color> pills;
 
   static const stream = SoftPalette(
@@ -42,6 +46,7 @@ class SoftPalette {
     mute: Color(0xFF335F5D),
     line: Color(0xFF5E9A96),
     leaf: Color(0xFF2F6B4F),
+    flame: Color(0xFFB4530A),
     pills: [Color(0xFFBFE0DC), Color(0xFFF3D9A8), Color(0xFFD9D2EE)],
   );
 
@@ -59,6 +64,7 @@ class SoftPalette {
     mute: Color(0xFF4B6030),
     line: Color(0xFF8DA56C),
     leaf: Color(0xFF4B6B2A),
+    flame: Color(0xFF9A4A10),
     pills: [Color(0xFFD5E4C0), Color(0xFFF1D9B4), Color(0xFFE3DAE8)],
   );
 
@@ -76,6 +82,7 @@ class SoftPalette {
     mute: Color(0xFFCFC3E8),
     line: Color(0xFFB7A7DC),
     leaf: Color(0xFF9FC7A8),
+    flame: Color(0xFFFFB067),
     pills: [Color(0xFF4A3F66), Color(0xFF5C4A52), Color(0xFF3E4A5E)],
   );
 
@@ -89,4 +96,16 @@ double contrastRatio(Color a, Color b) {
   final lighter = la > lb ? la : lb;
   final darker = la > lb ? lb : la;
   return (lighter + 0.05) / (darker + 0.05);
+}
+
+/// Whichever of white, [SoftPalette.ink] and the page color reads best on
+/// [fill] (the first wins a tie); for icons drawn on a collection color.
+Color readableOn(Color fill, SoftPalette p) {
+  var best = const Color(0xFFFFFFFF);
+  for (final candidate in [p.ink, p.bg]) {
+    if (contrastRatio(candidate, fill) > contrastRatio(best, fill)) {
+      best = candidate;
+    }
+  }
+  return best;
 }
