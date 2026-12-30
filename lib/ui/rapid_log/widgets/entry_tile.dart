@@ -191,35 +191,46 @@ class EntryTile extends StatelessWidget {
       ),
     );
 
-    if (!_canToggle) return tile;
+    // Colored tiles get a little air above and below, so they read as
+    // separate bubbles.
+    Widget gap(Widget child) => bubble == null
+        ? child
+        : Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: child,
+          );
+
+    if (!_canToggle) return gap(tile);
 
     // Swiping only asks for the action: the entry stays in the list and
     // updates in place, so the tile springs back (confirmDismiss is false).
-    return Dismissible(
-      key: ValueKey('swipe_${entry.id}'),
-      confirmDismiss: (direction) async {
-        onAction(
-          direction == DismissDirection.startToEnd
-              ? EntryAction.toggleStatus
-              : EntryAction.drop,
-        );
-        return false;
-      },
-      background: _swipeBackground(
-        context,
-        alignment: Alignment.centerLeft,
-        icon: _isDone ? Icons.undo : Icons.check,
-        label: _isDone ? 'Open again' : 'Done',
-        color: softOf(context).boxes[1],
+    return gap(
+      Dismissible(
+        key: ValueKey('swipe_${entry.id}'),
+        confirmDismiss: (direction) async {
+          onAction(
+            direction == DismissDirection.startToEnd
+                ? EntryAction.toggleStatus
+                : EntryAction.drop,
+          );
+          return false;
+        },
+        background: _swipeBackground(
+          context,
+          alignment: Alignment.centerLeft,
+          icon: _isDone ? Icons.undo : Icons.check,
+          label: _isDone ? 'Open again' : 'Done',
+          color: softOf(context).boxes[1],
+        ),
+        secondaryBackground: _swipeBackground(
+          context,
+          alignment: Alignment.centerRight,
+          icon: Icons.close,
+          label: 'Drop',
+          color: softOf(context).boxes[3],
+        ),
+        child: tile,
       ),
-      secondaryBackground: _swipeBackground(
-        context,
-        alignment: Alignment.centerRight,
-        icon: Icons.close,
-        label: 'Drop',
-        color: softOf(context).boxes[3],
-      ),
-      child: tile,
     );
   }
 }
