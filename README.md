@@ -229,6 +229,15 @@ above is only an upload key. If it is ever lost or leaked, you can ask Play
 support to reset it, which would not be possible if it were the app signing
 key.
 
+### Permanent key in GitHub Actions (phone installs)
+
+CI can sign the downloadable `seseragi-release-apk` with the same key, so every
+new build installs over the last one without wiping data. Add four repository
+secrets (Settings, Secrets and variables, Actions): `ANDROID_KEYSTORE_BASE64`
+(the `.jks` file encoded as base64), `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Without them CI still works and
+falls back to the debug key.
+
 The application id `io.github.toastybun.seseragi` is permanent once the app is
 published (see Naming), so be sure before the first upload.
 
