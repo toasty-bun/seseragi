@@ -256,37 +256,57 @@ class _EntryRow extends StatelessWidget {
         entry.status == EntryStatus.done || entry.status == EntryStatus.dropped;
     final muted = softOf(context).mute;
     final time = entry.timestamp;
+    final palette = softOf(context);
+    final bubble = palette.bubbleAt(entry.bubbleColor);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: bubble == null
+          ? BorderSide.none
+          : BorderSide(color: palette.line.withValues(alpha: 0.3)),
+    );
 
-    return InkWell(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => EditEntryScreen(entry: entry)),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 68,
-              child: Text(
-                time == null ? '' : formatTime(time),
-                style: theme.textTheme.bodySmall?.copyWith(color: muted),
+    return Padding(
+      // A colored row is a bubble of its own, with a little air around it.
+      padding: EdgeInsets.symmetric(vertical: bubble == null ? 0 : 2),
+      child: Material(
+        color: bubble ?? Colors.transparent,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => EditEntryScreen(entry: entry)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 68,
+                    child: Text(
+                      time == null ? '' : formatTime(time),
+                      style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                    ),
+                  ),
+                  Icon(_icon, size: 12, color: muted),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      entry.content,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        decoration: struck ? TextDecoration.lineThrough : null,
+                        color: struck ? muted : null,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            Icon(_icon, size: 12, color: muted),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                entry.content,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  decoration: struck ? TextDecoration.lineThrough : null,
-                  color: struck ? muted : null,
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
