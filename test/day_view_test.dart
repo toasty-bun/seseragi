@@ -31,6 +31,7 @@ Entry entry(
       collectionId: null,
       status: status,
       createdAt: createdAt,
+      moveCount: 0,
     );
 
 void main() {

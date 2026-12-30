@@ -52,10 +52,12 @@ class EntryRepository {
 
     final target = dateOnly(day);
     final timestamp = entry.timestamp;
+    final moves = entry.moveCount + 1;
     await _dao.updateEntry(
       timestamp == null
-          ? entry.copyWith(plannedDate: Value(target))
+          ? entry.copyWith(plannedDate: Value(target), moveCount: moves)
           : entry.copyWith(
+              moveCount: moves,
               timestamp: Value(
                 DateTime(
                   target.year,
@@ -162,6 +164,7 @@ class EntryRepository {
           timestamp: Value(newTimestamp ?? _sameTimeToday(original.timestamp)),
           duration: Value(original.duration),
           collectionId: Value(original.collectionId),
+          moveCount: Value(original.moveCount + 1),
           createdAt: Value(_clock()),
         ),
       );

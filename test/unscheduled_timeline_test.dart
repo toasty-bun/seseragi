@@ -33,6 +33,7 @@ void main() {
     plannedDate: plannedDate,
     status: status,
     createdAt: createdAt ?? today.add(const Duration(hours: 8)),
+    moveCount: 0,
   );
 
   group('unscheduledTasksFor', () {

@@ -9,6 +9,7 @@ Entry _doneEntry(DateTime createdAt) {
     type: EntryType.task,
     status: EntryStatus.done,
     createdAt: createdAt,
+    moveCount: 0,
   );
 }
 
@@ -19,6 +20,7 @@ Entry _openEntry(DateTime createdAt) {
     type: EntryType.task,
     status: EntryStatus.open,
     createdAt: createdAt,
+    moveCount: 0,
   );
 }
 

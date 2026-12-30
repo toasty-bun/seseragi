@@ -11,6 +11,7 @@ Entry at(int id, int hour, int minute, {int? duration, bool timed = true}) =>
       duration: duration,
       status: EntryStatus.open,
       createdAt: DateTime(2026, 11, 14),
+      moveCount: 0,
     );
 
 PlacedEntry placedFor(List<PlacedEntry> all, int id) =>
