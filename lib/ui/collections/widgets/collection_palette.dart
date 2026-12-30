@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'collection_dot.dart';
+
 /// The colors a collection can be given.
 const collectionPalette = <Color>[
   Color(0xFFE53935),
@@ -47,12 +49,9 @@ class CollectionColorPicker extends StatelessWidget {
                 width: 48,
                 height: 48,
                 child: Center(
-                  child: CircleAvatar(
-                    backgroundColor: color,
-                    radius: 16,
-                    child: color.toARGB32() == selected.toARGB32()
-                        ? const Icon(Icons.check, color: Colors.white, size: 18)
-                        : null,
+                  child: CollectionDot(
+                    color: color,
+                    selected: color.toARGB32() == selected.toARGB32(),
                   ),
                 ),
               ),
