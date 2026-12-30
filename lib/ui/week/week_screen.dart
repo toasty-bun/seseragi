@@ -7,6 +7,7 @@ import '../../providers/selected_day_provider.dart';
 import '../../util/date_format.dart';
 import '../common/day_entries.dart';
 import '../edit_entry/edit_entry_screen.dart';
+import 'recap_screen.dart';
 import '../theme/leaf_decoration.dart';
 import '../theme/soft_box.dart';
 import '../theme/soft_content.dart';
@@ -78,6 +79,15 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
         ),
         centerTitle: true,
         actions: [
+          IconButton(
+            key: const Key('weekRecapButton'),
+            icon: const Icon(Icons.insights_outlined),
+            tooltip: 'Recap of the last seven days',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const RecapScreen()),
+            ),
+          ),
           if (_start != null)
             IconButton(
               icon: const Icon(Icons.today),
