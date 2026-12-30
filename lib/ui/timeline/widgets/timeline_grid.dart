@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../providers/entry_providers.dart';
 import '../../../util/date_format.dart';
 import '../timeline_layout.dart';
+import '../../theme/soft_palette.dart';
+import '../../theme/soft_theme.dart';
 import 'schedule_entry_sheet.dart';
 import 'timeline_entry_block.dart';
 
@@ -117,9 +119,7 @@ class _TimelineGridState extends ConsumerState<TimelineGrid> {
   /// look, and unchanged times (marking something done) never scroll.
   void _revealChanged(List<PlacedEntry> placed) {
     final known = _knownTimes;
-    _knownTimes = {
-      for (final p in placed) p.entry.id: p.entry.timestamp!,
-    };
+    _knownTimes = {for (final p in placed) p.entry.id: p.entry.timestamp!};
     if (known == null) return;
 
     final changed = [
@@ -128,7 +128,9 @@ class _TimelineGridState extends ConsumerState<TimelineGrid> {
     ];
     if (changed.length != 1) return;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(changed.single));
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _reveal(changed.single),
+    );
   }
 
   void _reveal(PlacedEntry placed) {
@@ -138,7 +140,10 @@ class _TimelineGridState extends ConsumerState<TimelineGrid> {
     final top = _topFor(placed.startMinutes);
     final shown = _heightFor(placed);
     final bottom =
-        top + (shown < position.viewportDimension ? shown : position.viewportDimension);
+        top +
+        (shown < position.viewportDimension
+            ? shown
+            : position.viewportDimension);
     final visible =
         top >= position.pixels &&
         bottom <= position.pixels + position.viewportDimension;
@@ -177,6 +182,7 @@ class _TimelineGridState extends ConsumerState<TimelineGrid> {
 
   Widget _buildGrid(BuildContext context, List<PlacedEntry> placed) {
     final theme = Theme.of(context);
+    final palette = softOf(context);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -193,7 +199,9 @@ class _TimelineGridState extends ConsumerState<TimelineGrid> {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     border: Border(
-                      top: BorderSide(color: theme.dividerColor),
+                      top: BorderSide(
+                        color: palette.line.withValues(alpha: 0.3),
+                      ),
                     ),
                   ),
                   child: Padding(
@@ -202,7 +210,9 @@ class _TimelineGridState extends ConsumerState<TimelineGrid> {
                       width: _labelWidth - 4,
                       child: Text(
                         formatHourLabel(hour),
-                        style: theme.textTheme.bodySmall,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: palette.mute,
+                        ),
                       ),
                     ),
                   ),
@@ -226,7 +236,7 @@ class _TimelineGridState extends ConsumerState<TimelineGrid> {
               ),
             ),
             for (final p in placed) _block(p, available),
-            if (_isToday) _nowLine(theme),
+            if (_isToday) _nowLine(palette),
           ],
         );
       },
@@ -245,8 +255,8 @@ class _TimelineGridState extends ConsumerState<TimelineGrid> {
     );
   }
 
-  Widget _nowLine(ThemeData theme) {
-    final color = theme.colorScheme.error;
+  Widget _nowLine(SoftPalette palette) {
+    final color = palette.flame;
     return Positioned(
       key: const Key('timelineNowLine'),
       top: _topFor(_now.hour * 60 + _now.minute) - 4,
