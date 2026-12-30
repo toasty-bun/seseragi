@@ -165,6 +165,7 @@ class EntryRepository {
           duration: Value(original.duration),
           collectionId: Value(original.collectionId),
           moveCount: Value(original.moveCount + 1),
+          bubbleColor: Value(original.bubbleColor),
           createdAt: Value(_clock()),
         ),
       );

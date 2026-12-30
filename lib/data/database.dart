@@ -37,6 +37,10 @@ class Entries extends Table {
   /// How many times this task has been moved to another day (to today or to a
   /// chosen day). A moved copy carries its original's count plus one.
   IntColumn get moveCount => integer().withDefault(const Constant(0))();
+
+  /// Which of the soft bubble colors this entry has been given (a position in
+  /// `SoftPalette.bubbles`), or null for the default look.
+  IntColumn get bubbleColor => integer().nullable()();
 }
 
 class Collections extends Table {
@@ -70,7 +74,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -92,6 +96,9 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 6) {
             await m.addColumn(entries, entries.moveCount);
+          }
+          if (from < 7) {
+            await m.addColumn(entries, entries.bubbleColor);
           }
         },
         beforeOpen: (details) async {
