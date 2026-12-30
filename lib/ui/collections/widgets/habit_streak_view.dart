@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../util/date_format.dart';
 import '../../../util/habit_streak.dart';
+import '../../theme/soft_theme.dart';
 
 class HabitStreakView extends StatelessWidget {
   const HabitStreakView({super.key, required this.stats});
@@ -11,10 +12,11 @@ class HabitStreakView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final palette = softOf(context);
     final today = dateOnly(DateTime.now());
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -22,9 +24,7 @@ class HabitStreakView extends StatelessWidget {
             children: [
               Icon(
                 Icons.local_fire_department,
-                color: stats.currentStreak > 0
-                    ? Colors.orange
-                    : scheme.onSurfaceVariant,
+                color: stats.currentStreak > 0 ? palette.flame : palette.mute,
               ),
               const SizedBox(width: 6),
               Text(
@@ -56,13 +56,13 @@ class HabitStreakView extends StatelessWidget {
                 height: 16,
                 decoration: BoxDecoration(
                   color: done
-                      ? scheme.primary
+                      ? palette.line
                       : dayOff
                       ? scheme.surfaceContainerLow
                       : scheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(4),
                   border: isToday
-                      ? Border.all(color: scheme.primary, width: 2)
+                      ? Border.all(color: palette.ink, width: 2)
                       : null,
                 ),
               );

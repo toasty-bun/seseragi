@@ -11,6 +11,8 @@ import '../common/entry_actions.dart';
 import '../common/quick_add_bar.dart';
 import '../common/visible_entries.dart';
 import '../rapid_log/widgets/entry_tile.dart';
+import '../theme/soft_box.dart';
+import '../theme/soft_content.dart';
 import 'widgets/edit_collection_sheet.dart';
 import 'widgets/habit_reminder_row.dart';
 import 'widgets/habit_schedule_row.dart';
@@ -74,44 +76,76 @@ class CollectionDetailScreen extends ConsumerWidget {
       ),
       body: Column(
         children: [
-          if (collectionAsync.value?.templateType ==
-              CollectionTemplateType.habit) ...[
-            entriesAsync.maybeWhen(
-              data: (entries) => HabitStreakView(
-                stats: calculateHabitStreak(
-                  entries,
-                  weekdays: collectionAsync.value!.habitWeekdays,
-                ),
-              ),
-              orElse: () => const SizedBox.shrink(),
-            ),
-            HabitScheduleRow(collection: collectionAsync.value!),
-            HabitReminderRow(collection: collectionAsync.value!),
-          ],
           Expanded(
-            child: entriesAsync.when(
-              data: (entries) {
-                final visible = visibleEntries(entries);
-                if (visible.isEmpty) {
-                  return const Center(child: Text('No entries yet'));
-                }
-                return ListView.separated(
-                  itemCount: visible.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, index) {
-                    final entry = visible[index];
-                    return EntryTile(
-                      entry: entry,
-                      contextLabel: formatRelativeDay(entryDay(entry)),
-                      onAction: (action) =>
-                          applyEntryAction(context, ref, entry, action),
-                    );
-                  },
-                );
-              },
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stackTrace) =>
-                  Center(child: Text('Error: $error')),
+            child: SoftContent(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                children: [
+                  if (collectionAsync.value?.templateType ==
+                      CollectionTemplateType.habit) ...[
+                    SoftBox(
+                      key: const Key('habitBox'),
+                      index: 0,
+                      title: 'Habit',
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          entriesAsync.maybeWhen(
+                            data: (entries) => HabitStreakView(
+                              stats: calculateHabitStreak(
+                                entries,
+                                weekdays: collectionAsync.value!.habitWeekdays,
+                              ),
+                            ),
+                            orElse: () => const SizedBox.shrink(),
+                          ),
+                          HabitScheduleRow(collection: collectionAsync.value!),
+                          HabitReminderRow(collection: collectionAsync.value!),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  SoftBox(
+                    key: const Key('entriesBox'),
+                    index: 1,
+                    child: entriesAsync.when(
+                      data: (entries) {
+                        final visible = visibleEntries(entries);
+                        if (visible.isEmpty) {
+                          return const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 24),
+                            child: Center(child: Text('No entries yet')),
+                          );
+                        }
+                        return Column(
+                          children: [
+                            for (final entry in visible)
+                              EntryTile(
+                                entry: entry,
+                                contextLabel: formatRelativeDay(
+                                  entryDay(entry),
+                                ),
+                                onAction: (action) => applyEntryAction(
+                                  context,
+                                  ref,
+                                  entry,
+                                  action,
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                      loading: () => const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                      error: (error, stackTrace) =>
+                          Center(child: Text('Error: $error')),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           QuickAddBar(collectionId: collectionId),

@@ -9,6 +9,8 @@ import 'package:seseragi/providers/database_provider.dart';
 import 'package:seseragi/providers/notification_providers.dart';
 import 'package:seseragi/ui/app.dart';
 import 'package:seseragi/ui/collections/widgets/collection_palette.dart';
+import 'package:seseragi/ui/theme/soft_palette.dart';
+import 'package:seseragi/ui/theme/soft_theme.dart';
 import 'package:seseragi/util/date_format.dart';
 
 import 'fakes/fake_notification_service.dart';
@@ -27,6 +29,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(
       MaterialApp(
+        theme: softTheme(SoftPalette.stream),
         home: Scaffold(
           body: CollectionColorPicker(
             selected: collectionPalette.first,
@@ -52,6 +55,7 @@ void main() {
     Color? picked;
     await tester.pumpWidget(
       MaterialApp(
+        theme: softTheme(SoftPalette.stream),
         home: Scaffold(
           body: CollectionColorPicker(
             selected: collectionPalette.first,

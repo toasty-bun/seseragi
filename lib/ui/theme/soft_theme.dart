@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'soft_box.dart';
 import 'soft_palette.dart';
 
 /// Bundled font families (see `assets/fonts/`). Both are variable fonts, so a
@@ -54,6 +55,10 @@ ThemeData softTheme(SoftPalette palette) {
     onPrimaryContainer: palette.ink,
     secondaryContainer: palette.boxes[1],
     onSecondaryContainer: palette.ink,
+    tertiary: palette.leaf,
+    onTertiary: palette.bg,
+    tertiaryContainer: palette.pills[2],
+    onTertiaryContainer: palette.ink,
     surfaceContainerLowest: palette.bg,
     surfaceContainerLow: palette.boxes[2],
     surfaceContainer: palette.boxes[2],
@@ -75,6 +80,8 @@ ThemeData softTheme(SoftPalette palette) {
     headlineSmall: _heading(base.headlineSmall, palette.ink),
     titleLarge: _heading(base.titleLarge, palette.ink),
   );
+
+  final hairline = BorderSide(color: palette.line.withValues(alpha: 0.3));
 
   return ThemeData(
     useMaterial3: true,
@@ -99,6 +106,65 @@ ThemeData softTheme(SoftPalette palette) {
       indicatorShape: const StadiumBorder(),
       labelTextStyle: WidgetStatePropertyAll(
         text.labelMedium?.copyWith(color: palette.ink),
+      ),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: palette.boxes[2],
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      showDragHandle: true,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.elliptical(40, 28),
+        ),
+        side: hairline,
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: palette.boxes[2],
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: softShapes[2],
+        side: hairline,
+      ),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: palette.boxes[0],
+      foregroundColor: palette.ink,
+      elevation: 0,
+      focusElevation: 0,
+      hoverElevation: 0,
+      highlightElevation: 0,
+      shape: StadiumBorder(side: hairline),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: palette.boxes[3],
+      selectedColor: palette.boxes[0],
+      labelStyle: TextStyle(fontFamily: bodyFont, color: palette.ink),
+      side: hairline,
+      shape: const StadiumBorder(),
+    ),
+    dividerTheme: DividerThemeData(
+      color: palette.line.withValues(alpha: 0.3),
+      thickness: 1,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: palette.boxes[1],
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: palette.line),
+      ),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? palette.boxes[0]
+              : Colors.transparent,
+        ),
+        foregroundColor: WidgetStatePropertyAll(palette.ink),
       ),
     ),
     extensions: [SoftColors(palette)],

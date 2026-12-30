@@ -108,4 +108,26 @@ void main() {
 
     await disposeApp(tester);
   });
+
+  test('sheets and dialogs use a soft box fill with the hairline', () {
+    final theme = softTheme(SoftPalette.stream);
+    expect(theme.bottomSheetTheme.backgroundColor, SoftPalette.stream.boxes[2]);
+    expect(theme.bottomSheetTheme.elevation, 0);
+    expect(theme.dialogTheme.backgroundColor, SoftPalette.stream.boxes[2]);
+    expect(theme.dialogTheme.elevation, 0);
+  });
+
+  test('the add button is a soft pill in box 0', () {
+    final fab = softTheme(SoftPalette.stream).floatingActionButtonTheme;
+    expect(fab.backgroundColor, SoftPalette.stream.boxes[0]);
+    expect(fab.foregroundColor, SoftPalette.stream.ink);
+    expect(fab.elevation, 0);
+    expect(fab.shape, isA<StadiumBorder>());
+  });
+
+  test('dividers are the hairline', () {
+    final divider = softTheme(SoftPalette.stream).dividerTheme;
+    expect(divider.thickness, 1);
+    expect(divider.color!.a, closeTo(0.3, 0.01));
+  });
 }

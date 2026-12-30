@@ -39,7 +39,7 @@ class HabitReminderRow extends ConsumerWidget {
     final minutes = collection.reminderMinutesSinceMidnight;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      padding: const EdgeInsets.only(bottom: 4),
       child: minutes == null
           ? OutlinedButton.icon(
               onPressed: () => _pickAndSetReminder(context, ref),

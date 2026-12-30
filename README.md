@@ -131,7 +131,12 @@ on an Android emulator and an iOS simulator, on pushes and pull requests to
   of a page and read colors with `softOf(context)`. Every palette is tested for
   4.5:1 text contrast. The fonts, Fraunces (headings) and DM Sans (text), are
   bundled in `assets/fonts` under the SIL Open Font License (texts beside the
-  files), because the app never touches the network. Design and plan:
+  files), because the app never touches the network. Today, Timeline, Week and
+  Collections use it so far. Colors drawn on a box follow two rules: the
+  palette's `flame` for streaks and the timeline's now-line, and `readableOn`
+  for an icon on a collection color (collection dots carry an ink outline so
+  pale colors stay visible). `SoftContent` keeps lists centered and at most
+  640 dp wide; wide-window layouts change it in one place. Design and plan:
   `docs/superpowers/`.
 
 ### Changing the database schema

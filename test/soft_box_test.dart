@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seseragi/ui/theme/leaf_decoration.dart';
 import 'package:seseragi/ui/theme/soft_box.dart';
+import 'package:seseragi/ui/theme/soft_content.dart';
 import 'package:seseragi/ui/theme/soft_palette.dart';
 import 'package:seseragi/ui/theme/soft_theme.dart';
 
@@ -141,5 +142,66 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('SoftContent limits its child to 640 dp and centers it',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: softTheme(SoftPalette.stream),
+        home: const SoftContent(child: SizedBox.expand(key: Key('c'))),
+      ),
+    );
+    final rect = tester.getRect(find.byKey(const Key('c')));
+    expect(rect.width, 600); // 640 minus 20 dp each side
+    expect(rect.center.dx, 600);
+  });
+
+  testWidgets('SoftContent leaves 20 dp at each side on a phone',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: softTheme(SoftPalette.stream),
+        home: const SoftContent(child: SizedBox.expand(key: Key('c'))),
+      ),
+    );
+    final rect = tester.getRect(find.byKey(const Key('c')));
+    expect(rect.left, 20);
+    expect(rect.right, 340);
+  });
+
+  testWidgets('an emphasized box has a 2 dp ink outline in its own shape', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(const SoftBox(index: 2, emphasized: true, child: Text('x'))),
+    );
+    final shape = boxMaterial(tester).shape! as RoundedRectangleBorder;
+    expect(shape.side.width, 2);
+    expect(shape.side.color, palette.ink);
+    expect(shape.borderRadius, softShapes[2]);
+  });
+
+  testWidgets('onTap makes the whole box tappable', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      host(
+        SoftBox(
+          index: 0,
+          title: 'Day',
+          onTap: () => taps++,
+          child: const Text('x'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('DAY'));
+    await tester.tap(find.text('x'));
+    expect(taps, 2);
   });
 }

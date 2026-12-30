@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seseragi/ui/collections/widgets/collection_palette.dart';
 import 'package:seseragi/ui/theme/soft_palette.dart';
 
 void main() {
@@ -76,5 +77,30 @@ void main() {
     expect(p.bg, const Color(0xFF262033));
     expect(p.ink, const Color(0xFFF1EAFB));
     expect(p.line, const Color(0xFFB7A7DC));
+  });
+
+  test('the flame reads at 3:1 on the page and on every box fill', () {
+    for (final p in SoftPalette.all) {
+      for (final fill in [p.bg, ...p.boxes]) {
+        expect(contrastRatio(p.flame, fill), greaterThanOrEqualTo(3),
+            reason: '${p.name} flame on $fill');
+      }
+    }
+  });
+
+  test('readableOn picks white on the deep red and ink on the yellow', () {
+    const stream = SoftPalette.stream;
+    expect(readableOn(const Color(0xFFE53935), stream), const Color(0xFFFFFFFF));
+    expect(readableOn(const Color(0xFFFDD835), stream), stream.ink);
+  });
+
+  test('readableOn reaches 3:1 on every collection color', () {
+    for (final p in SoftPalette.all) {
+      for (final color in collectionPalette) {
+        expect(contrastRatio(readableOn(color, p), color),
+            greaterThanOrEqualTo(3),
+            reason: '${p.name} on $color');
+      }
+    }
   });
 }

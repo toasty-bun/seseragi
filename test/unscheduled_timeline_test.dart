@@ -175,7 +175,7 @@ void main() {
       await openTimeline(tester);
       await nextDay(tester);
 
-      expect(find.text('Not scheduled (2)'), findsOneWidget);
+      expect(find.text('NOT SCHEDULED (2)'), findsOneWidget);
       expect(find.text('Call mum'), findsOneWidget);
       expect(find.text('Book flights'), findsOneWidget);
 
@@ -204,7 +204,7 @@ void main() {
         find.descendant(of: panel, matching: find.text('Logged today')),
         findsOneWidget,
       );
-      expect(find.text('Not scheduled (1)'), findsOneWidget);
+      expect(find.text('NOT SCHEDULED (1)'), findsOneWidget);
       expect(
         find.descendant(of: panel, matching: find.text('A note')),
         findsNothing,
@@ -287,7 +287,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect((await stored()).single.timestamp, isNull);
-      expect(find.text('Not scheduled (1)'), findsOneWidget);
+      expect(find.text('NOT SCHEDULED (1)'), findsOneWidget);
 
       await disposeApp(tester);
     });
@@ -324,8 +324,9 @@ void main() {
 
       final panel = tester.getRect(find.byKey(const Key('unscheduledPanel')));
 
-      expect(find.text('Not scheduled (8)'), findsOneWidget);
-      expect(panel.height, lessThan(200));
+      expect(find.text('NOT SCHEDULED (8)'), findsOneWidget);
+      // The soft box adds its padding to the three-and-a-bit rows.
+      expect(panel.height, lessThan(240));
 
       await disposeApp(tester);
     });

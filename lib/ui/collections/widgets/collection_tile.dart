@@ -5,6 +5,8 @@ import '../../../data/database.dart';
 import '../../../providers/entry_providers.dart';
 import '../../../util/habit_days.dart';
 import '../../../util/habit_streak.dart';
+import '../../theme/soft_theme.dart';
+import 'collection_dot.dart';
 
 class CollectionTile extends ConsumerWidget {
   const CollectionTile({
@@ -34,7 +36,9 @@ class CollectionTile extends ConsumerWidget {
 
     return ListTile(
       onTap: onTap,
-      leading: CircleAvatar(backgroundColor: Color(collection.color)),
+      contentPadding: EdgeInsets.zero,
+      tileColor: Colors.transparent,
+      leading: CollectionDot(color: Color(collection.color)),
       title: Text(collection.name),
       subtitle: isHabit && collection.habitWeekdays != null
           ? Text(describeHabitDays(collection.habitWeekdays))
@@ -43,9 +47,9 @@ class CollectionTile extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (streak != null && streak.currentStreak > 0) ...[
-            const Icon(
+            Icon(
               Icons.local_fire_department,
-              color: Colors.orange,
+              color: softOf(context).flame,
               size: 18,
             ),
             const SizedBox(width: 2),

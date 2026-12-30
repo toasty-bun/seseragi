@@ -7,6 +7,10 @@ import '../../providers/selected_day_provider.dart';
 import '../../util/date_format.dart';
 import '../common/day_entries.dart';
 import '../edit_entry/edit_entry_screen.dart';
+import '../theme/leaf_decoration.dart';
+import '../theme/soft_box.dart';
+import '../theme/soft_content.dart';
+import '../theme/soft_theme.dart';
 
 /// How many entries a day shows before "more".
 const _maxRowsPerDay = 5;
@@ -46,7 +50,8 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
   Widget build(BuildContext context) {
     final first = _first;
     final days = [
-      for (var i = 0; i < 7; i++) DateTime(first.year, first.month, first.day + i),
+      for (var i = 0; i < 7; i++)
+        DateTime(first.year, first.month, first.day + i),
     ];
     final selected = effectiveDay(ref.watch(selectedDayProvider));
     final entriesAsync = ref.watch(allEntriesProvider);
@@ -58,7 +63,19 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
           tooltip: 'Previous week',
           onPressed: () => _shift(-7),
         ),
-        title: Text(formatDayRange(days.first, days.last)),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                formatDayRange(days.first, days.last),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 8),
+            const LeafDecoration(size: 24),
+          ],
+        ),
         centerTitle: true,
         actions: [
           if (_start != null)
@@ -75,21 +92,37 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
         ],
       ),
       body: entriesAsync.when(
-        data: (entries) => ListView(
+        data: (entries) => Stack(
           children: [
-            for (final day in days)
-              _DaySection(
-                key: Key('weekDay_${day.year}-${day.month}-${day.day}'),
-                day: day,
-                today: _today,
-                isSelected: isSameDay(day, selected),
-                entries: entriesForDayView(
-                  entries,
-                  day,
-                  isToday: isSameDay(day, _today),
-                ),
-                onOpen: () => _openDay(day),
+            // Peeks out from behind the boxes at the right edge.
+            const Positioned(
+              right: -14,
+              top: 24,
+              child: LeafDecoration(size: 40, angleDegrees: -25),
+            ),
+            SoftContent(
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                itemCount: days.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                itemBuilder: (context, i) {
+                  final day = days[i];
+                  return _DaySection(
+                    key: Key('weekDay_${day.year}-${day.month}-${day.day}'),
+                    index: i,
+                    day: day,
+                    today: _today,
+                    isSelected: isSameDay(day, selected),
+                    entries: entriesForDayView(
+                      entries,
+                      day,
+                      isToday: isSameDay(day, _today),
+                    ),
+                    onOpen: () => _openDay(day),
+                  );
+                },
               ),
+            ),
           ],
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -102,6 +135,7 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
 class _DaySection extends ConsumerWidget {
   const _DaySection({
     super.key,
+    required this.index,
     required this.day,
     required this.today,
     required this.isSelected,
@@ -109,6 +143,7 @@ class _DaySection extends ConsumerWidget {
     required this.onOpen,
   });
 
+  final int index;
   final DateTime day;
   final DateTime today;
   final bool isSelected;
@@ -120,91 +155,62 @@ class _DaySection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final palette = softOf(context);
     final groups = groupDayEntries(entries);
     final ordered = [...groups.scheduled, ...groups.anytime];
     final shown = ordered.take(_maxRowsPerDay).toList();
     final hidden = ordered.length - shown.length;
 
     final relative = formatRelativeDay(day, today: today);
-    final isNear = relative == 'Today' ||
+    final isNear =
+        relative == 'Today' ||
         relative == 'Tomorrow' ||
         relative == 'Yesterday';
 
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(
-          left: BorderSide(
-            width: 3,
-            color: isSelected ? theme.colorScheme.primary : Colors.transparent,
+    return SoftBox(
+      index: index,
+      title: formatHeaderDate(day),
+      emphasized: isSelected,
+      onTap: onOpen,
+      action: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isNear)
+            Text(
+              relative,
+              style: theme.textTheme.labelMedium?.copyWith(color: palette.ink),
+            ),
+          IconButton(
+            key: Key('weekAdd_${day.year}-${day.month}-${day.day}'),
+            icon: const Icon(Icons.add),
+            tooltip: 'Add to ${formatHeaderDate(day)}',
+            onPressed: () => _showAddSheet(context, ref, day),
           ),
-          bottom: BorderSide(color: theme.dividerColor),
-        ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          InkWell(
-            onTap: onOpen,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 13, right: 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: formatHeaderDate(day),
-                            style: theme.textTheme.titleSmall,
-                          ),
-                          if (isNear)
-                            TextSpan(
-                              text: '  $relative',
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: theme.colorScheme.primary,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    key: Key('weekAdd_${day.year}-${day.month}-${day.day}'),
-                    icon: const Icon(Icons.add),
-                    tooltip: 'Add to ${formatHeaderDate(day)}',
-                    onPressed: () => _showAddSheet(context, ref, day),
-                  ),
-                ],
-              ),
-            ),
-          ),
           if (shown.isEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: Text(
-                'Nothing planned',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
+            Text(
+              'Nothing planned',
+              style: theme.textTheme.bodySmall?.copyWith(color: palette.mute),
             )
           else
             for (final entry in shown) _EntryRow(entry: entry),
           if (hidden > 0)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: InkWell(
-                onTap: onOpen,
+            InkWell(
+              onTap: onOpen,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Text(
                   '+ $hidden more',
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.primary,
+                    color: palette.ink,
                   ),
                 ),
               ),
-            )
-          else if (shown.isNotEmpty)
-            const SizedBox(height: 8),
+            ),
         ],
       ),
     );
@@ -238,7 +244,7 @@ class _EntryRow extends StatelessWidget {
     final theme = Theme.of(context);
     final struck =
         entry.status == EntryStatus.done || entry.status == EntryStatus.dropped;
-    final muted = theme.colorScheme.onSurfaceVariant;
+    final muted = softOf(context).mute;
     final time = entry.timestamp;
 
     return InkWell(
@@ -246,8 +252,8 @@ class _EntryRow extends StatelessWidget {
         context,
         MaterialPageRoute(builder: (_) => EditEntryScreen(entry: entry)),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
         child: Row(
           children: [
             SizedBox(

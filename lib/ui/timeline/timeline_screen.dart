@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../providers/selected_day_provider.dart';
 import '../../providers/settings_providers.dart';
 import '../../util/date_format.dart';
+import '../theme/leaf_decoration.dart';
 import 'widgets/reminder_settings_sheet.dart';
 import 'widgets/timeline_grid.dart';
 import 'widgets/unscheduled_panel.dart';
@@ -48,12 +49,20 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
           tooltip: 'Previous day',
           onPressed: () => _select(day.subtract(const Duration(days: 1))),
         ),
-        title: TextButton(
-          onPressed: _pickDay,
-          child: Text(
-            formatHeaderDate(day),
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: TextButton(
+                onPressed: _pickDay,
+                child: Text(
+                  formatHeaderDate(day),
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+            ),
+            const LeafDecoration(size: 24),
+          ],
         ),
         centerTitle: true,
         actions: [
@@ -79,13 +88,23 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
           ),
         ],
       ),
-      body: Column(
+      body: Stack(
         children: [
-          // Past days are a record; only today and later take new times.
-          if (!day.isBefore(_today)) UnscheduledPanel(day: day),
-          Expanded(
-            // Keyed by day so each day starts at its own scroll position.
-            child: TimelineGrid(key: ValueKey(day), day: day),
+          // Peeks in at the right edge, behind the grid.
+          const Positioned(
+            right: -14,
+            top: 8,
+            child: LeafDecoration(size: 40, angleDegrees: -25),
+          ),
+          Column(
+            children: [
+              // Past days are a record; only today and later take new times.
+              if (!day.isBefore(_today)) UnscheduledPanel(day: day),
+              Expanded(
+                // Keyed by day so each day starts at its own scroll position.
+                child: TimelineGrid(key: ValueKey(day), day: day),
+              ),
+            ],
           ),
         ],
       ),

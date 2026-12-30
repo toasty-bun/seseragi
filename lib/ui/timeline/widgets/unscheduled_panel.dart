@@ -6,6 +6,8 @@ import '../../../providers/entry_providers.dart';
 import '../../../util/date_format.dart';
 import '../../common/day_entries.dart';
 import '../../edit_entry/edit_entry_screen.dart';
+import '../../theme/soft_box.dart';
+import '../../theme/soft_content.dart';
 
 /// The day's tasks that have no time yet, above the timeline. Tapping the
 /// clock on a task gives it a slot; tapping the task opens it. Hidden when
@@ -27,8 +29,12 @@ class UnscheduledPanel extends ConsumerWidget {
     // Suggest the next quarter hour when planning today, else a morning slot.
     final TimeOfDay initial;
     if (isSameDay(day, now)) {
-      final next = DateTime(now.year, now.month, now.day, now.hour)
-          .add(Duration(minutes: (now.minute ~/ 15 + 1) * 15));
+      final next = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour,
+      ).add(Duration(minutes: (now.minute ~/ 15 + 1) * 15));
       initial = isSameDay(next, now)
           ? TimeOfDay.fromDateTime(next)
           : const TimeOfDay(hour: 23, minute: 45);
@@ -43,11 +49,19 @@ class UnscheduledPanel extends ConsumerWidget {
     );
     if (picked == null) return;
 
-    final time = DateTime(day.year, day.month, day.day, picked.hour, picked.minute);
+    final time = DateTime(
+      day.year,
+      day.month,
+      day.day,
+      picked.hour,
+      picked.minute,
+    );
     await ref.read(entryRepositoryProvider).scheduleAt(task.id, time);
     messenger
       ?..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('Scheduled for ${formatTime(time)}')));
+      ..showSnackBar(
+        SnackBar(content: Text('Scheduled for ${formatTime(time)}')),
+      );
   }
 
   @override
@@ -60,24 +74,16 @@ class UnscheduledPanel extends ConsumerWidget {
         );
     if (tasks.isEmpty) return const SizedBox.shrink();
 
-    final theme = Theme.of(context);
-    return Material(
-      key: const Key('unscheduledPanel'),
-      color: theme.colorScheme.surfaceContainerLow,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Text(
-              'Not scheduled (${tasks.length})',
-              style: theme.textTheme.labelLarge
-                  ?.copyWith(color: theme.colorScheme.primary),
-            ),
-          ),
+    return SoftContent(
+      child: Padding(
+        padding: const EdgeInsets.only(top: 4, bottom: 8),
+        child: SoftBox(
+          key: const Key('unscheduledPanel'),
+          index: 0,
+          title: 'Not scheduled (${tasks.length})',
           // About three rows (each at least the 48 dp touch-target height);
           // more scroll, so the grid below keeps its room.
-          ConstrainedBox(
+          child: ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 168),
             child: ListView(
               shrinkWrap: true,
@@ -86,6 +92,8 @@ class UnscheduledPanel extends ConsumerWidget {
                 for (final task in tasks)
                   ListTile(
                     key: Key('unscheduledTask_${task.id}'),
+                    contentPadding: EdgeInsets.zero,
+                    tileColor: Colors.transparent,
                     title: Text(
                       task.content,
                       maxLines: 1,
@@ -107,8 +115,7 @@ class UnscheduledPanel extends ConsumerWidget {
               ],
             ),
           ),
-          const Divider(height: 1),
-        ],
+        ),
       ),
     );
   }
