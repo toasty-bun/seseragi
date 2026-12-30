@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:seseragi/ui/theme/doodle_decoration.dart';
 import 'package:seseragi/ui/theme/leaf_decoration.dart';
 import 'package:seseragi/ui/theme/soft_box.dart';
 import 'package:seseragi/ui/theme/soft_content.dart';
@@ -142,6 +143,38 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('every doodle paints, ignores touches and is hidden from readers',
+      (tester) async {
+    for (final doodle in Doodle.values) {
+      var tapped = 0;
+      await tester.pumpWidget(
+        host(
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              TextButton(
+                onPressed: () => tapped++,
+                child: const Text('Under'),
+              ),
+              DoodleDecoration(doodle, size: 200),
+            ],
+          ),
+        ),
+      );
+      await tester.tap(find.text('Under'));
+      expect(tapped, 1, reason: '$doodle');
+      expect(
+        find.descendant(
+          of: find.byType(DoodleDecoration),
+          matching: find.byType(ExcludeSemantics),
+        ),
+        findsOneWidget,
+        reason: '$doodle',
+      );
+      expect(tester.takeException(), isNull, reason: '$doodle');
+    }
   });
 
   testWidgets('SoftContent limits its child to 640 dp and centers it',

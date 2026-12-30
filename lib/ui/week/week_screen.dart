@@ -8,6 +8,7 @@ import '../../util/date_format.dart';
 import '../common/day_entries.dart';
 import '../edit_entry/edit_entry_screen.dart';
 import 'recap_screen.dart';
+import '../theme/doodle_decoration.dart';
 import '../theme/leaf_decoration.dart';
 import '../theme/soft_box.dart';
 import '../theme/soft_content.dart';
@@ -109,6 +110,11 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
               right: -14,
               top: 24,
               child: LeafDecoration(size: 40, angleDegrees: -25),
+            ),
+            const Positioned(
+              left: -12,
+              top: 260,
+              child: DoodleDecoration(Doodle.cup, size: 36, angleDegrees: 10),
             ),
             SoftContent(
               child: ListView.separated(

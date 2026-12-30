@@ -10,6 +10,7 @@ import '../common/day_entries.dart';
 import '../common/entry_actions.dart';
 import '../common/quick_add_bar.dart';
 import '../search/search_screen.dart';
+import '../theme/doodle_decoration.dart';
 import '../theme/leaf_decoration.dart';
 import '../theme/soft_box.dart';
 import 'widgets/entry_tile.dart';
@@ -269,16 +270,33 @@ class _RapidLogScreenState extends ConsumerState<RapidLogScreen> {
                   top: 150,
                   child: LeafDecoration(size: 34, angleDegrees: -30),
                 ),
+                // And a heart at the left edge.
+                const Positioned(
+                  left: -18,
+                  top: 190,
+                  child: DoodleDecoration(
+                    Doodle.heart,
+                    size: 32,
+                    angleDegrees: -18,
+                  ),
+                ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const SizedBox(
                       height: 32,
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: Padding(
-                          padding: EdgeInsets.only(right: 8),
-                          child: LeafDecoration(size: 28),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 8),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            DoodleDecoration(
+                              Doodle.cup,
+                              size: 28,
+                              angleDegrees: -8,
+                            ),
+                            LeafDecoration(size: 28),
+                          ],
                         ),
                       ),
                     ),

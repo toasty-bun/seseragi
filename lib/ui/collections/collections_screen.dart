@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/collection_providers.dart';
 import '../backup/backup_screen.dart';
 import '../onboarding/walkthrough_screen.dart';
+import '../theme/doodle_decoration.dart';
 import '../theme/leaf_decoration.dart';
 import '../theme/soft_box.dart';
 import '../theme/soft_content.dart';
@@ -58,6 +59,15 @@ class CollectionsScreen extends ConsumerWidget {
                 right: -14,
                 top: 24,
                 child: LeafDecoration(size: 40, angleDegrees: -25),
+              ),
+              const Positioned(
+                left: -12,
+                top: 200,
+                child: DoodleDecoration(
+                  Doodle.heart,
+                  size: 34,
+                  angleDegrees: 15,
+                ),
               ),
               SoftContent(
                 child: ListView.separated(

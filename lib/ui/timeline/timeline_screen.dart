@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../providers/selected_day_provider.dart';
 import '../../providers/settings_providers.dart';
 import '../../util/date_format.dart';
+import '../theme/doodle_decoration.dart';
 import '../theme/leaf_decoration.dart';
 import 'widgets/reminder_settings_sheet.dart';
 import 'widgets/timeline_grid.dart';
@@ -95,6 +96,11 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
             right: -14,
             top: 8,
             child: LeafDecoration(size: 40, angleDegrees: -25),
+          ),
+          const Positioned(
+            right: -4,
+            top: 330,
+            child: DoodleDecoration(Doodle.moon, size: 36, angleDegrees: -12),
           ),
           Column(
             children: [
