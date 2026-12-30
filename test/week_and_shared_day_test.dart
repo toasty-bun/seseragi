@@ -4,6 +4,7 @@ import 'package:seseragi/providers/database_provider.dart';
 import 'package:seseragi/providers/notification_providers.dart';
 import 'package:seseragi/providers/selected_day_provider.dart';
 import 'package:seseragi/ui/app.dart';
+import 'package:seseragi/ui/theme/soft_box.dart';
 import 'package:seseragi/ui/edit_entry/edit_entry_screen.dart';
 import 'package:seseragi/util/date_format.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -274,7 +275,7 @@ void main() {
         await pumpApp(tester, tall: true);
         await goTo(tester, 'Week');
 
-        await tester.tap(find.text(formatHeaderDate(inDays(3))));
+        await tester.tap(find.text(formatHeaderDate(inDays(3)).toUpperCase()));
         await tester.pumpAndSettle();
 
         // Now on Today, looking at that day.
@@ -288,25 +289,18 @@ void main() {
       testWidgets('the chosen day is marked in the week', (tester) async {
         await pumpApp(tester, tall: true);
         await goTo(tester, 'Week');
-        await tester.tap(find.text(formatHeaderDate(inDays(2))));
+        await tester.tap(find.text(formatHeaderDate(inDays(2)).toUpperCase()));
         await tester.pumpAndSettle();
         await goTo(tester, 'Week');
 
-        Color? marker(DateTime d) {
-          final box = tester.widget<Container>(
-            find
-                .descendant(of: section(d), matching: find.byType(Container))
-                .first,
-          );
-          final border = (box.decoration! as BoxDecoration).border! as Border;
-          return border.left.color;
-        }
+        bool marked(DateTime d) => tester
+            .widget<SoftBox>(
+              find.descendant(of: section(d), matching: find.byType(SoftBox)),
+            )
+            .emphasized;
 
-        final primary = Theme.of(
-          tester.element(section(inDays(2))),
-        ).colorScheme.primary;
-        expect(marker(inDays(2)), primary);
-        expect(marker(inDays(4)), isNot(primary));
+        expect(marked(inDays(2)), isTrue);
+        expect(marked(inDays(4)), isFalse);
 
         await disposeApp(tester);
       });

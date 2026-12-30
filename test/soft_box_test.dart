@@ -175,4 +175,33 @@ void main() {
     expect(rect.left, 20);
     expect(rect.right, 340);
   });
+
+  testWidgets('an emphasized box has a 2 dp ink outline in its own shape', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(const SoftBox(index: 2, emphasized: true, child: Text('x'))),
+    );
+    final shape = boxMaterial(tester).shape! as RoundedRectangleBorder;
+    expect(shape.side.width, 2);
+    expect(shape.side.color, palette.ink);
+    expect(shape.borderRadius, softShapes[2]);
+  });
+
+  testWidgets('onTap makes the whole box tappable', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      host(
+        SoftBox(
+          index: 0,
+          title: 'Day',
+          onTap: () => taps++,
+          child: const Text('x'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('DAY'));
+    await tester.tap(find.text('x'));
+    expect(taps, 2);
+  });
 }

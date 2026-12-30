@@ -26,6 +26,8 @@ class SoftBox extends StatelessWidget {
     required this.index,
     this.title,
     this.action,
+    this.emphasized = false,
+    this.onTap,
     required this.child,
   });
 
@@ -36,60 +38,71 @@ class SoftBox extends StatelessWidget {
 
   /// Sits at the end of the title row.
   final Widget? action;
+
+  /// Draws a 2 dp ink outline instead of the hairline, to mark the box that
+  /// is selected.
+  final bool emphasized;
+
+  /// Makes the whole box tappable (rows inside can still take their own taps).
+  final VoidCallback? onTap;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final palette = softOf(context);
     final title = this.title;
+    final onTap = this.onTap;
+    Widget wrap(Widget content) =>
+        onTap == null ? content : InkWell(onTap: onTap, child: content);
 
     return Material(
       color: palette.boxes[index % palette.boxes.length],
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: softShapes[index % softShapes.length],
-        side: BorderSide(
-          color: palette.line.withValues(alpha: 0.3),
-          width: 1,
-        ),
+        side: emphasized
+            ? BorderSide(color: palette.ink, width: 2)
+            : BorderSide(color: palette.line.withValues(alpha: 0.3), width: 1),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (title != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(22, 14, 8, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        title.toUpperCase(),
-                        style: TextStyle(
-                          fontFamily: headingFont,
-                          fontWeight: FontWeight.w700,
-                          fontVariations: const [FontVariation('wght', 700)],
-                          fontSize: 14,
-                          letterSpacing: 2,
-                          color: palette.ink,
-                          decoration: TextDecoration.underline,
-                          decorationColor: palette.ink,
-                          decorationThickness: 1.5,
+      child: wrap(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (title != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 14, 8, 0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title.toUpperCase(),
+                          style: TextStyle(
+                            fontFamily: headingFont,
+                            fontWeight: FontWeight.w700,
+                            fontVariations: const [FontVariation('wght', 700)],
+                            fontSize: 14,
+                            letterSpacing: 2,
+                            color: palette.ink,
+                            decoration: TextDecoration.underline,
+                            decorationColor: palette.ink,
+                            decorationThickness: 1.5,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  ?action,
-                ],
+                    ?action,
+                  ],
+                ),
               ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(22, title == null ? 14 : 6, 22, 14),
+              child: child,
             ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(22, title == null ? 14 : 6, 22, 14),
-            child: child,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
